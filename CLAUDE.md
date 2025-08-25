@@ -1,0 +1,2 @@
+- Never try to run the plasmoid manually, or to test if your changes worked, it requires some additional steps that you cannot do. Just tell the user to try the new changes after you made them.
+- Write code compatible with KDE 6.4.* and Qt 6.9.*, use a websearch if you are not sure how to do things, or whether APIs/things have changed in new KDE versions.
