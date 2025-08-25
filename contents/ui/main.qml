@@ -21,11 +21,45 @@ PlasmoidItem {
     function updateVolumeText() {
         updateDebugText()
         
+        var activeSink = null
+        
+        // Try preferredSink first
         if (sinkModel.preferredSink) {
-            const volume = Math.round(sinkModel.preferredSink.volume / PulseAudio.NormalVolume * 100)
-            const mutedText = sinkModel.preferredSink.muted ? " (Muted)" : ""
+            activeSink = sinkModel.preferredSink
+        } else if (sinkInstantiator.count > 0) {
+            // Use Instantiator objects to find default sink
+            for (var i = 0; i < sinkInstantiator.count; i++) {
+                var sink = sinkInstantiator.objectAt(i)
+                if (sink && sink.sinkDefault) {
+                    activeSink = {
+                        volume: sink.sinkVolume,
+                        muted: sink.sinkMuted,
+                        name: sink.sinkName,
+                        description: sink.sinkDescription
+                    }
+                    break
+                }
+            }
+            
+            // If no default found, use first sink
+            if (!activeSink && sinkInstantiator.count > 0) {
+                var firstSink = sinkInstantiator.objectAt(0)
+                if (firstSink) {
+                    activeSink = {
+                        volume: firstSink.sinkVolume,
+                        muted: firstSink.sinkMuted,
+                        name: firstSink.sinkName,
+                        description: firstSink.sinkDescription
+                    }
+                }
+            }
+        }
+        
+        if (activeSink && typeof activeSink.volume !== "undefined" && activeSink.volume !== 0) {
+            const volume = Math.round(activeSink.volume / PulseAudio.NormalVolume * 100)
+            const mutedText = activeSink.muted ? " (Muted)" : ""
             root.volumeText = "Volume: " + volume + "%" + mutedText
-            root.muted = sinkModel.preferredSink.muted
+            root.muted = activeSink.muted
         } else {
             root.volumeText = "Volume: N/A"
             root.muted = false
@@ -47,10 +81,31 @@ PlasmoidItem {
         }
         
         debug.push("=== Models ===")
-        for (var i = 0; i < sinkModel.rowCount(); i++) {
-            var sink = sinkModel.get(i)
-            if (sink) {
-                debug.push("Sink " + i + ": " + (sink.description || "unnamed"))
+        debug.push("Instantiator count: " + sinkInstantiator.count)
+        if (sinkInstantiator.count === 0) {
+            debug.push("No sink objects found!")
+        } else {
+            for (var i = 0; i < sinkInstantiator.count; i++) {
+                var sink = sinkInstantiator.objectAt(i)
+                if (sink) {
+                    debug.push("Sink " + i + ": " + sink.sinkDescription)
+                    debug.push("  Default: " + sink.sinkDefault + ", Vol: " + sink.sinkVolume + ", Muted: " + sink.sinkMuted)
+                    debug.push("  Name: " + sink.sinkName)
+                } else {
+                    debug.push("Sink " + i + ": null object")
+                }
+            }
+        }
+        
+        debug.push("=== Old Model Debug ===")
+        if (sinkModel.rowCount() === 0) {
+            debug.push("No sinks in model!")
+        } else {
+            for (var j = 0; j < sinkModel.rowCount(); j++) {
+                var index = sinkModel.index(j, 0)
+                var description = sinkModel.data(index, sinkModel.DescriptionRole)
+                var name = sinkModel.data(index, sinkModel.NameRole)
+                debug.push("Model " + j + ": " + (description || name || "unnamed"))
             }
         }
         
@@ -62,6 +117,18 @@ PlasmoidItem {
             debug.push("MaxVol: " + PulseAudio.MaximalVolume)
         }
         
+        debug.push("=== System Tests ===")
+        try {
+            debug.push("SinkModel type: " + sinkModel.toString())
+            debug.push("SinkModel valid: " + (sinkModel ? "YES" : "NO"))
+        } catch(e) {
+            debug.push("SinkModel error: " + e.toString())
+        }
+        
+        debug.push("=== Component States ===")
+        debug.push("Component completed: " + root.Component.status)
+        debug.push("Last update: " + new Date().toLocaleTimeString())
+        
         root.debugText = debug.join("\n")
     }
     
@@ -69,19 +136,70 @@ PlasmoidItem {
         id: sinkModel
         
         onDataChanged: {
+            console.log("SinkModel: data changed")
             root.updateVolumeText()
         }
         
         onRowsInserted: {
+            console.log("SinkModel: rows inserted")
             root.updateVolumeText()
         }
         
         onRowsRemoved: {
+            console.log("SinkModel: rows removed") 
+            root.updateVolumeText()
+        }
+        
+        Component.onCompleted: {
+            console.log("SinkModel completed, rowCount:", rowCount())
             root.updateVolumeText()
         }
     }
     
+    // Use Instantiator to access actual sink objects
+    Instantiator {
+        id: sinkInstantiator
+        model: sinkModel
+        delegate: QtObject {
+            required property var model
+            
+            readonly property string sinkName: model.Name || ""
+            readonly property string sinkDescription: model.Description || ""
+            readonly property bool sinkDefault: model.Default || false
+            readonly property int sinkVolume: model.Volume || 0
+            readonly property bool sinkMuted: model.Muted || false
+        }
+        
+        onObjectAdded: function(index, object) {
+            console.log("Sink added:", object.sinkDescription)
+            root.updateVolumeText()
+        }
+        
+        onObjectRemoved: function(index, object) {
+            console.log("Sink removed")
+            root.updateVolumeText()
+        }
+    }
+    
+    Timer {
+        id: retryTimer
+        interval: 1000
+        running: sinkModel.rowCount() === 0
+        repeat: true
+        
+        onTriggered: {
+            console.log("Retry timer: checking for sinks...")
+            root.updateVolumeText()
+            
+            if (sinkModel.rowCount() > 0) {
+                console.log("Found sinks, stopping retry timer")
+                running = false
+            }
+        }
+    }
+    
     Component.onCompleted: {
+        console.log("Main component completed")
         root.updateVolumeText()
     }
     
@@ -122,13 +240,19 @@ PlasmoidItem {
                 anchors.fill: parent
                 anchors.margins: 4
                 
-                PlasmaComponents3.Label {
+                PlasmaComponents3.TextArea {
                     text: root.debugText
                     color: PlasmaCore.Theme.textColor
                     font.pixelSize: 10
                     font.family: "monospace"
-                    wrapMode: Text.Wrap
-                    verticalAlignment: Text.AlignTop
+                    wrapMode: TextEdit.Wrap
+                    selectByMouse: true
+                    readOnly: true
+                    background: null
+                    leftPadding: 0
+                    rightPadding: 0
+                    topPadding: 0
+                    bottomPadding: 0
                 }
             }
         }
