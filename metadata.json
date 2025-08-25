@@ -1,0 +1,19 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "user@example.com",
+                "Name": "Volume Plasmoid"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "A simple plasmoid that displays the current system volume percentage",
+        "Id": "org.kde.plasma.volumePlasmoid",
+        "License": "GPL-2.0+",
+        "Name": "Volume Display",
+        "Version": "1.0",
+        "Website": ""
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
