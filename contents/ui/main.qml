@@ -62,118 +62,14 @@ PlasmoidItem {
                 Repeater {
                     model: sortedAppModel
 
-                    MouseArea {
+                    CustomVolumeSlider {
                         required property int index
                         required property var modelData
 
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 40
+                        Layout.preferredHeight: 64
 
-                        acceptedButtons: Qt.NoButton
-
-                        onWheel: function(wheel) {
-                            var stream = modelData
-                            if (!stream || !stream.model || stream.muted === true) return
-
-                            var delta = wheel.angleDelta.y > 0 ? 1 : -1
-                            var volumeStep = PulseAudio.NormalVolume * 0.05
-                            var newVolume = Math.max(PulseAudio.MinimalVolume,
-                                                     Math.min(PulseAudio.NormalVolume,
-                                                              stream.volume + (delta * volumeStep)))
-
-                            stream.model.Volume = newVolume
-                        }
-
-                        RowLayout {
-                            anchors.fill: parent
-                            spacing: 8
-
-                            Kirigami.Icon {
-                                Layout.preferredWidth: 24
-                                Layout.preferredHeight: 24
-                                source: {
-                                    var stream = modelData
-                                    if (!stream) return "application-x-executable"
-
-                                    var name = (stream.appName || "").toLowerCase()
-                                    if (name.includes("firefox")) return "firefox"
-                                    if (name.includes("chrome")) return "google-chrome"
-                                    if (name.includes("vlc")) return "vlc"
-                                    if (name.includes("spotify")) return "spotify"
-                                    if (name.includes("discord")) return "discord"
-
-                                    return "application-x-executable"
-                                }
-                                opacity: {
-                                    var stream = modelData
-                                    return (stream && stream.corked === true) ? 0.5 : 1.0
-                                }
-                            }
-
-                            PlasmaComponents3.Label {
-                                Layout.preferredWidth: 120
-                                Layout.fillHeight: true
-                                text: {
-                                    var stream = modelData
-                                    return stream ? stream.appName || "Unknown App" : "Unknown"
-                                }
-                                elide: Text.ElideRight
-                                verticalAlignment: Text.AlignVCenter
-                                opacity: {
-                                    var stream = modelData
-                                    return (stream && stream.corked === true) ? 0.5 : 1.0
-                                }
-                            }
-
-                            PlasmaComponents3.Slider {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 24
-
-                                from: PulseAudio.MinimalVolume
-                                to: PulseAudio.NormalVolume
-                                value: {
-                                    var stream = modelData
-                                    return stream ? stream.volume : 0
-                                }
-
-                                enabled: {
-                                    var stream = modelData
-                                    return stream && (stream.muted === false)
-                                }
-
-                                opacity: {
-                                    var stream = modelData
-                                    return (stream && stream.corked === true) ? 0.5 : 1.0
-                                }
-
-                                onValueChanged: {
-                                    var stream = modelData
-                                    if (stream && stream.model && value !== stream.volume) {
-                                        stream.model.Volume = value
-                                    }
-                                }
-                            }
-
-                            PlasmaComponents3.Label {
-                                Layout.preferredWidth: 50
-                                Layout.fillHeight: true
-                                text: {
-                                    var stream = modelData
-                                    return stream ? Math.round(stream.volume / PulseAudio.NormalVolume * 100) + "%" : "0%"
-                                }
-                                horizontalAlignment: Text.AlignRight
-                                verticalAlignment: Text.AlignVCenter
-                                font.family: "monospace"
-                                opacity: {
-                                    var stream = modelData
-                                    return (stream && stream.corked === true) ? 0.5 : 1.0
-                                }
-                                color: {
-                                    var stream = modelData
-                                    return (stream && stream.muted === true) ? PlasmaCore.Theme.disabledTextColor : PlasmaCore.Theme.textColor
-                                }
-                            }
-                        }
+                        stream: modelData
                     }
                 }
 
