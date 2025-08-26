@@ -97,6 +97,40 @@ PlasmoidItem {
                 readonly property int pid: model.Client?.properties["application.process.id"] ?? 0
                 readonly property string appName: model.Client?.properties["application.name"] ?? ""
                 readonly property string windowTitle: model.Name || ""
+                readonly property string iconSource: {
+                    var iconName = model.IconName || ""
+                    var appName = model.Client?.properties["application.name"] || ""
+
+                    // Use IconName if available
+                    if (iconName !== "") {
+                        return iconName
+                    }
+
+                    // Debug: Check for any other icon-related properties
+                    // console.log("No IconName for", appName, "- checking other properties...")
+                    var clientProps = model.Client?.properties || {}
+                    // console.log("window.x11.display:", clientProps["window.x11.display"])
+                    // console.log("application.icon_name:", clientProps["application.icon_name"])
+                    // console.log("application.icon:", clientProps["application.icon"])
+
+                    // Try other possible icon properties
+                    var altIcon = clientProps["application.icon_name"] || clientProps["application.icon"]
+                    if (altIcon) {
+                        // console.log("Found alternative icon:", altIcon)
+                        return altIcon
+                    }
+
+                    // Fallback: try to derive icon from application binary name
+                    var binaryName = clientProps["application.process.binary"] || ""
+                    if (binaryName !== "") {
+                        var execName = binaryName.split('/').pop().toLowerCase()
+                        // console.log("Trying binary-based icon for", appName, "->", execName)
+                        return execName
+                    }
+
+                    // Final fallback
+                    return "application-x-executable"
+                }
                 readonly property string portalAppId: model.Client?.properties["pipewire.access.portal.app_id"] ?? ""
                 readonly property bool muted: model.Muted
                 readonly property bool corked: model.Corked
@@ -108,12 +142,12 @@ PlasmoidItem {
             }
 
             onObjectAdded: function(index, object) {
-                console.log("Audio stream added:", object.appName || "Unknown App")
+                // console.log("Audio stream added:", object.appName || "Unknown App")
                 updateSortedModel()
             }
 
             onObjectRemoved: function(index, object) {
-                console.log("Audio stream removed")
+                // console.log("Audio stream removed")
                 updateSortedModel()
             }
 

@@ -60,18 +60,7 @@ Item {
             Kirigami.Icon {
                 Layout.preferredWidth: 24
                 Layout.preferredHeight: 24
-                source: {
-                    if (!customSlider.stream) return "application-x-executable"
-
-                    var name = (customSlider.stream.appName || "").toLowerCase()
-                    if (name.includes("firefox")) return "firefox"
-                    if (name.includes("chrome")) return "google-chrome"
-                    if (name.includes("vlc")) return "vlc"
-                    if (name.includes("spotify")) return "spotify"
-                    if (name.includes("discord")) return "discord"
-
-                    return "application-x-executable"
-                }
+                source: customSlider.stream ? customSlider.stream.iconSource : "application-x-executable"
                 color: customSlider.textColor
                 opacity: (customSlider.stream && customSlider.stream.corked === true) ? 0.5 : 1.0
             }
@@ -142,11 +131,11 @@ Item {
             customSlider.isHovered = false
         }
 
-        onPressed: {
+        onPressed: (mouse) => {
             updateVolume(mouse.x)
         }
 
-        onPositionChanged: {
+        onPositionChanged: (mouse) => {
             if (pressed) {
                 updateVolume(mouse.x)
             }
