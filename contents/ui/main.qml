@@ -1,5 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Layouts 1.15
+import QtQuick.Controls 2.15
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PlasmaComponents3
@@ -55,6 +56,9 @@ PlasmoidItem {
             contentWidth: availableWidth
             contentHeight: availableHeight
 
+            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+            ScrollBar.vertical.policy: ScrollBar.AlwaysOff
+
             ColumnLayout {
                 id: appColumn
                 width: parent.width
@@ -85,13 +89,13 @@ PlasmoidItem {
 
                 PlasmaComponents3.Label {
                     Layout.fillWidth: true
-                    text: "No audio applications found"
+                    text: "Waiting for audio streams..."
                     horizontalAlignment: Text.AlignHCenter
                     opacity: 0.6
                     visible: {
                         if (appInstantiator.count === 0) return true
                         if (plasmoid.configuration.showInactive) return false
-                        
+
                         // Check if any streams are visible (not corked)
                         var hasVisible = false
                         for (var i = 0; i < sortedAppModel.length; i++) {
