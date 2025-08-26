@@ -93,11 +93,17 @@ Item {
                 PlasmaComponents3.Label {
                     Layout.fillWidth: true
                     text: {
-                        if (!customSlider.stream || !customSlider.stream.windowTitle) return ""
-                        var windowTitle = customSlider.stream.windowTitle
+                        if (!customSlider.stream) return ""
+
+                        var windowTitle = customSlider.stream.windowTitle || ""
                         var appName = customSlider.stream.appName || ""
-                        // Only show window title if it's different and longer than app name
-                        return (windowTitle !== appName) ? windowTitle : ""
+
+                        // Show window title if it's different from app name and not empty
+                        if (windowTitle === "" || windowTitle === appName) {
+                            return ""
+                        }
+
+                        return windowTitle
                     }
                     color: customSlider.textColor
                     font.pixelSize: 12

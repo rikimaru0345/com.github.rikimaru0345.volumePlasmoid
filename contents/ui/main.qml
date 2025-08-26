@@ -96,7 +96,7 @@ PlasmoidItem {
 
                 readonly property int pid: model.Client?.properties["application.process.id"] ?? 0
                 readonly property string appName: model.Client?.properties["application.name"] ?? ""
-                readonly property string windowTitle: model.Client?.properties["media.name"] ?? model.Client?.properties["application.name"] ?? ""
+                readonly property string windowTitle: model.Name || ""
                 readonly property string portalAppId: model.Client?.properties["pipewire.access.portal.app_id"] ?? ""
                 readonly property bool muted: model.Muted
                 readonly property bool corked: model.Corked
