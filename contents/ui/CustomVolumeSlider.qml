@@ -40,8 +40,7 @@ Item {
         anchors.bottom: parent.bottom
         radius: 8
         color: isHovered ? customSlider.hoverColor : customSlider.volumeFillColor
-        width: customSlider.volume > 0 ?
-                   Math.max(0, Math.min(parent.width, (customSlider.volume / customSlider.normalVolume) * parent.width)) : 0
+        width: customSlider.volume > 0 ? Math.max(0, Math.min(parent.width, (customSlider.volume / customSlider.normalVolume) * parent.width)) : 0
     }
 
     // Content Overlay
@@ -73,9 +72,15 @@ Item {
                     Layout.fillWidth: true
                     text: customSlider.stream ? customSlider.stream.appName || "Unknown App" : "Unknown"
                     color: customSlider.textColor
-                    font.family: plasmoid.configuration.fontFamily
-                    font.pixelSize: plasmoid.configuration.fontSize
-                    font.weight: Font.Medium
+                    font: plasmoid.configuration.autoFontAndSize ? Qt.font({
+                        family: Kirigami.Theme.defaultFont.family,
+                        pointSize: Kirigami.Theme.defaultFont.pointSize,
+                        weight: Font.Medium
+                    }) : Qt.font({
+                        family: plasmoid.configuration.fontFamily || Kirigami.Theme.defaultFont.family,
+                        pointSize: plasmoid.configuration.fontSize || Kirigami.Theme.defaultFont.pointSize,
+                        weight: Font.Medium
+                    })
                     elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
                     opacity: (customSlider.stream && customSlider.stream.corked === true) ? 0.5 : 1.0
@@ -84,21 +89,24 @@ Item {
                 PlasmaComponents3.Label {
                     Layout.fillWidth: true
                     text: {
-                        if (!customSlider.stream) return ""
+                        if (!customSlider.stream)
+                            return "";
 
-                        var windowTitle = customSlider.stream.windowTitle || ""
-                        var appName = customSlider.stream.appName || ""
+                        var windowTitle = customSlider.stream.windowTitle || "";
+                        var appName = customSlider.stream.appName || "";
 
                         // Show window title if it's different from app name and not empty
                         if (windowTitle === "" || windowTitle === appName) {
-                            return ""
+                            return "";
                         }
 
-                        return windowTitle
+                        return windowTitle;
                     }
                     color: customSlider.textColor
-                    font.family: plasmoid.configuration.fontFamily
-                    font.pixelSize: Math.max(8, plasmoid.configuration.fontSize - 2)
+                    font: plasmoid.configuration.autoFontAndSize ? Kirigami.Theme.smallFont : Qt.font({
+                        family: plasmoid.configuration.fontFamily || Kirigami.Theme.defaultFont.family,
+                        pointSize: Math.max(8, (plasmoid.configuration.fontSize || Kirigami.Theme.defaultFont.pointSize) - 2),
+                    })
                     elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
                     opacity: (customSlider.stream && customSlider.stream.corked === true) ? 0.3 : 0.7
@@ -109,12 +117,17 @@ Item {
 
         // Right Side - Volume Percentage
         PlasmaComponents3.Label {
-            text: customSlider.volume > 0 ?
-                      Math.round((customSlider.volume / customSlider.normalVolume) * 100) + "%" : "0%"
+            text: customSlider.volume > 0 ? Math.round((customSlider.volume / customSlider.normalVolume) * 100) + "%" : "0%"
             color: customSlider.textColor
-            font.family: "monospace"
-            font.pixelSize: plasmoid.configuration.fontSize
-            font.weight: Font.Bold
+            font: plasmoid.configuration.autoFontAndSize ? Qt.font({
+                family: Kirigami.Theme.defaultFont.family,
+                pointSize: Kirigami.Theme.defaultFont.pointSize,
+                weight: Font.Bold
+            }) : Qt.font({
+                family: plasmoid.configuration.fontFamily || Kirigami.Theme.defaultFont.family,
+                pointSize: plasmoid.configuration.fontSize || Kirigami.Theme.defaultFont.pointSize,
+                weight: 600
+            })
             verticalAlignment: Text.AlignVCenter
             opacity: (customSlider.stream && customSlider.stream.corked === true) ? 0.5 : 1.0
         }
@@ -128,45 +141,41 @@ Item {
         acceptedButtons: Qt.LeftButton
 
         onEntered: {
-            customSlider.isHovered = true
+            customSlider.isHovered = true;
         }
 
         onExited: {
-            customSlider.isHovered = false
+            customSlider.isHovered = false;
         }
 
-        onPressed: (mouse) => {
-            updateVolume(mouse.x)
+        onPressed: mouse => {
+            updateVolume(mouse.x);
         }
 
-        onPositionChanged: (mouse) => {
+        onPositionChanged: mouse => {
             if (pressed) {
-                updateVolume(mouse.x)
+                updateVolume(mouse.x);
             }
         }
 
-        onWheel: (wheel) => {
-                     if (!customSlider.stream || !customSlider.stream.model || customSlider.stream.muted === true) return
+        onWheel: wheel => {
+            if (!customSlider.stream || !customSlider.stream.model || customSlider.stream.muted === true)
+                return;
+            var delta = wheel.angleDelta.y > 0 ? 1 : -1;
+            var volumeStep = customSlider.normalVolume * 0.05;
+            var newVolume = Math.max(PulseAudio.MinimalVolume, Math.min(customSlider.normalVolume, customSlider.volume + (delta * volumeStep)));
 
-                     var delta = wheel.angleDelta.y > 0 ? 1 : -1
-                     var volumeStep = customSlider.normalVolume * 0.05
-                     var newVolume = Math.max(PulseAudio.MinimalVolume,
-                                              Math.min(customSlider.normalVolume,
-                                                       customSlider.volume + (delta * volumeStep)))
-
-                     customSlider.stream.model.Volume = newVolume
-                 }
+            customSlider.stream.model.Volume = newVolume;
+        }
 
         function updateVolume(mouseX) {
-            if (!customSlider.stream || !customSlider.stream.model || customSlider.stream.muted === true) return
+            if (!customSlider.stream || !customSlider.stream.model || customSlider.stream.muted === true)
+                return;
+            var clickX = Math.max(0, Math.min(width, mouseX));
+            var volumePercentage = clickX / width;
+            var newVolume = Math.max(PulseAudio.MinimalVolume, Math.min(customSlider.normalVolume, volumePercentage * customSlider.normalVolume));
 
-            var clickX = Math.max(0, Math.min(width, mouseX))
-            var volumePercentage = clickX / width
-            var newVolume = Math.max(PulseAudio.MinimalVolume,
-                                     Math.min(customSlider.normalVolume,
-                                              volumePercentage * customSlider.normalVolume))
-
-            customSlider.stream.model.Volume = newVolume
+            customSlider.stream.model.Volume = newVolume;
         }
     }
 }

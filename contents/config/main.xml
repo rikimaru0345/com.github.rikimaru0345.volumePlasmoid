@@ -9,15 +9,15 @@
     <!-- Colors -->
     <entry name="backgroundColor" type="Color">
       <label>Background color for volume bars</label>
-      <default>#4a5568</default>
+      <default>#32363D</default>
     </entry>
     <entry name="volumeFillColor" type="Color">
       <label>Volume fill color</label>
-      <default>#667eea</default>
+      <default>#5C6F87</default>
     </entry>
     <entry name="hoverColor" type="Color">
       <label>Hover color for volume bars</label>
-      <default>#5a6fd8</default>
+      <default>#617895</default>
     </entry>
     <entry name="textColor" type="Color">
       <label>Text color</label>
@@ -25,29 +25,47 @@
     </entry>
 
     <!-- Font Settings -->
+    <entry name="autoFontAndSize" type="Bool">
+      <label>Use Plasma default font and automatically determine font size.</label>
+      <default>false</default>
+    </entry>
     <entry name="fontFamily" type="String">
-      <label>Font family</label>
-      <default>Sans</default>
+      <label>Font family. e.g "Arial". The system font is used if this is not set.</label>
+      <default>Sans Serif</default>
+    </entry>
+    <entry name="boldText" type="Bool">
+      <label>Sets the font to bold.</label>
+      <default>false</default>
+    </entry>
+    <entry name="italicText" type="Bool">
+      <label>Sets the font to italic.</label>
+      <default>false</default>
+    </entry>
+    <entry name="fontWeight" type="Int">
+      <label>Sets font weight.</label>
+      <default>50</default>
+    </entry>
+    <entry name="fontStyleName" type="String">
+      <label>Sets font style</label>
+      <default>Normal</default>
     </entry>
     <entry name="fontSize" type="Int">
-      <label>Font size in pixels</label>
-      <default>14</default>
-      <min>8</min>
-      <max>48</max>
+      <label>Sets font size.</label>
+      <default>10</default>
     </entry>
 
     <!-- Layout Settings -->
     <entry name="itemHeight" type="Int">
       <label>Height of individual volume bars in pixels</label>
-      <default>64</default>
-      <min>32</min>
-      <max>128</max>
+      <default>58</default>
+      <min>16</min>
+      <max>500</max>
     </entry>
     <entry name="iconSize" type="Int">
       <label>Icon size in pixels</label>
-      <default>24</default>
-      <min>16</min>
-      <max>48</max>
+      <default>32</default>
+      <min>0</min>
+      <max>500</max>
     </entry>
 
     <!-- Behavior Settings -->
