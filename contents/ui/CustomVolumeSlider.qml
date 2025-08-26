@@ -14,14 +14,14 @@ Item {
     property real normalVolume: PulseAudio.NormalVolume
     property bool isHovered: false
 
-    // Color constants - centralized for easy modification
-    property color backgroundColor: "#4a5568"
-    property color volumeFillColor: "#667eea"
-    property color hoverColor: "#5a6fd8"
-    property color textColor: "#ffffff"
+    // Configuration-driven colors and sizes
+    property color backgroundColor: plasmoid.configuration.backgroundColor
+    property color volumeFillColor: plasmoid.configuration.volumeFillColor
+    property color hoverColor: plasmoid.configuration.hoverColor
+    property color textColor: plasmoid.configuration.textColor
 
     // Component properties
-    implicitHeight: 64
+    implicitHeight: plasmoid.configuration.itemHeight
     implicitWidth: parent ? parent.width : 300
 
     // Background Rectangle
@@ -58,8 +58,8 @@ Item {
             spacing: 8
 
             Kirigami.Icon {
-                Layout.preferredWidth: 24
-                Layout.preferredHeight: 24
+                Layout.preferredWidth: plasmoid.configuration.iconSize
+                Layout.preferredHeight: plasmoid.configuration.iconSize
                 source: customSlider.stream ? customSlider.stream.iconSource : "application-x-executable"
                 color: customSlider.textColor
                 opacity: (customSlider.stream && customSlider.stream.corked === true) ? 0.5 : 1.0
@@ -73,6 +73,8 @@ Item {
                     Layout.fillWidth: true
                     text: customSlider.stream ? customSlider.stream.appName || "Unknown App" : "Unknown"
                     color: customSlider.textColor
+                    font.family: plasmoid.configuration.fontFamily
+                    font.pixelSize: plasmoid.configuration.fontSize
                     font.weight: Font.Medium
                     elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
@@ -95,7 +97,8 @@ Item {
                         return windowTitle
                     }
                     color: customSlider.textColor
-                    font.pixelSize: 12
+                    font.family: plasmoid.configuration.fontFamily
+                    font.pixelSize: Math.max(8, plasmoid.configuration.fontSize - 2)
                     elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
                     opacity: (customSlider.stream && customSlider.stream.corked === true) ? 0.3 : 0.7
@@ -109,8 +112,9 @@ Item {
             text: customSlider.volume > 0 ?
                       Math.round((customSlider.volume / customSlider.normalVolume) * 100) + "%" : "0%"
             color: customSlider.textColor
-            font.weight: Font.Bold
             font.family: "monospace"
+            font.pixelSize: plasmoid.configuration.fontSize
+            font.weight: Font.Bold
             verticalAlignment: Text.AlignVCenter
             opacity: (customSlider.stream && customSlider.stream.corked === true) ? 0.5 : 1.0
         }

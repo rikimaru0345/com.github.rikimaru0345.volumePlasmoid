@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+
+  <group name="General">
+    <!-- Colors -->
+    <entry name="backgroundColor" type="Color">
+      <label>Background color for volume bars</label>
+      <default>#4a5568</default>
+    </entry>
+    <entry name="volumeFillColor" type="Color">
+      <label>Volume fill color</label>
+      <default>#667eea</default>
+    </entry>
+    <entry name="hoverColor" type="Color">
+      <label>Hover color for volume bars</label>
+      <default>#5a6fd8</default>
+    </entry>
+    <entry name="textColor" type="Color">
+      <label>Text color</label>
+      <default>#ffffff</default>
+    </entry>
+
+    <!-- Font Settings -->
+    <entry name="fontFamily" type="String">
+      <label>Font family</label>
+      <default>Sans</default>
+    </entry>
+    <entry name="fontSize" type="Int">
+      <label>Font size in pixels</label>
+      <default>14</default>
+      <min>8</min>
+      <max>48</max>
+    </entry>
+
+    <!-- Layout Settings -->
+    <entry name="itemHeight" type="Int">
+      <label>Height of individual volume bars in pixels</label>
+      <default>64</default>
+      <min>32</min>
+      <max>128</max>
+    </entry>
+    <entry name="iconSize" type="Int">
+      <label>Icon size in pixels</label>
+      <default>24</default>
+      <min>16</min>
+      <max>48</max>
+    </entry>
+
+    <!-- Behavior Settings -->
+    <entry name="showInactive" type="Bool">
+      <label>Show inactive (paused) audio streams</label>
+      <default>false</default>
+    </entry>
+  </group>
+</kcfg>

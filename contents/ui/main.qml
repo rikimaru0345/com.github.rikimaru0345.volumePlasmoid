@@ -67,9 +67,10 @@ PlasmoidItem {
                         required property var modelData
 
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 64
+                        Layout.preferredHeight: plasmoid.configuration.itemHeight
 
                         stream: modelData
+                        visible: plasmoid.configuration.showInactive || !modelData.corked
                     }
                 }
 
@@ -78,7 +79,20 @@ PlasmoidItem {
                     text: "No audio applications found"
                     horizontalAlignment: Text.AlignHCenter
                     opacity: 0.6
-                    visible: appInstantiator.count === 0
+                    visible: {
+                        if (appInstantiator.count === 0) return true
+                        if (plasmoid.configuration.showInactive) return false
+                        
+                        // Check if any streams are visible (not corked)
+                        var hasVisible = false
+                        for (var i = 0; i < sortedAppModel.length; i++) {
+                            if (!sortedAppModel[i].corked) {
+                                hasVisible = true
+                                break
+                            }
+                        }
+                        return !hasVisible
+                    }
                 }
             }
         }
