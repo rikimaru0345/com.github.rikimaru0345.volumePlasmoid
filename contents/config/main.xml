@@ -73,5 +73,13 @@
       <label>Show inactive (paused) audio streams</label>
       <default>false</default>
     </entry>
+    <entry name="itemAlignment" type="Enum">
+      <label>Vertical alignment of volume items</label>
+      <choices>
+        <choice name="Top" />
+        <choice name="Bottom" />
+      </choices>
+      <default>0</default>
+    </entry>
   </group>
 </kcfg>

@@ -23,6 +23,7 @@ KCM.SimpleKCM {
     property alias cfg_itemHeight: itemHeightSpinBox.value
     property alias cfg_iconSize: iconSizeSpinBox.value
     property alias cfg_showInactive: showInactiveCheckBox.checked
+    property alias cfg_itemAlignment: itemAlignmentCombo.currentIndex
 
     Kirigami.FormLayout {
         id: formLayout
@@ -168,6 +169,16 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18n("Show Inactive:")
             text: i18n("Show paused audio streams")
             checked: false
+        }
+
+        QQC2.ComboBox {
+            id: itemAlignmentCombo
+            Kirigami.FormData.label: i18n("Item Alignment:")
+            model: [
+                i18n("Top"),
+                i18n("Bottom")
+            ]
+            currentIndex: 0
         }
     }
 

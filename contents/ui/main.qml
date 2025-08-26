@@ -53,11 +53,20 @@ PlasmoidItem {
             Layout.fillHeight: true
 
             contentWidth: availableWidth
+            contentHeight: availableHeight
 
             ColumnLayout {
                 id: appColumn
                 width: parent.width
+                height: parent.height
                 spacing: 2
+
+                // Top spacer for bottom alignment
+                Item {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: plasmoid.configuration.itemAlignment === 1 // Bottom alignment
+                    visible: plasmoid.configuration.itemAlignment === 1
+                }
 
                 Repeater {
                     model: sortedAppModel
@@ -93,6 +102,13 @@ PlasmoidItem {
                         }
                         return !hasVisible
                     }
+                }
+
+                // Bottom spacer for top alignment
+                Item {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: plasmoid.configuration.itemAlignment === 0 // Top alignment
+                    visible: plasmoid.configuration.itemAlignment === 0
                 }
             }
         }
