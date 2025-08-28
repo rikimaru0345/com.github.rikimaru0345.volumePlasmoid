@@ -10,7 +10,7 @@ KCM.SimpleKCM {
     property alias cfg_volumeFillColor: volumeFillColorButton.color
     property alias cfg_hoverColor: hoverColorButton.color
     property alias cfg_textColor: textColorButton.color
-    
+
     // Font properties following digital clock approach
     property alias cfg_autoFontAndSize: autoFontAndSizeRadioButton.checked
     property alias cfg_fontFamily: fontDialog.fontChosen.family
@@ -19,32 +19,34 @@ KCM.SimpleKCM {
     property alias cfg_fontWeight: fontDialog.fontChosen.weight
     property alias cfg_fontStyleName: fontDialog.fontChosen.styleName
     property alias cfg_fontSize: fontDialog.fontChosen.pointSize
-    
+
     property alias cfg_itemHeight: itemHeightSpinBox.value
     property alias cfg_iconSize: iconSizeSpinBox.value
     property alias cfg_showInactive: showInactiveCheckBox.checked
     property alias cfg_itemAlignment: itemAlignmentCombo.currentIndex
+    // Custom property that handles StringList <-> TextArea conversion
     property var cfg_bannedEntries: []
-    
-    // Convert configuration StringList to text area display
-    function updateTextAreaFromConfig() {
+
+    // Internal property to track text area content
+    property string bannedEntriesText: {
+        // Convert config to text on load
         if (Array.isArray(cfg_bannedEntries)) {
-            bannedEntriesTextArea.text = cfg_bannedEntries.join('\n')
+            return cfg_bannedEntries.join('\n')
         } else if (cfg_bannedEntries && cfg_bannedEntries.length !== undefined) {
             // Handle QML list object
             var items = []
             for (var i = 0; i < cfg_bannedEntries.length; i++) {
                 items.push(cfg_bannedEntries[i])
             }
-            bannedEntriesTextArea.text = items.join('\n')
+            return items.join('\n')
         } else {
-            bannedEntriesTextArea.text = ""
+            return ""
         }
     }
-    
-    // Convert text area content to StringList configuration
-    function updateConfigFromTextArea() {
-        var text = bannedEntriesTextArea.text.trim()
+
+    // Update configuration when text changes
+    onBannedEntriesTextChanged: {
+        var text = bannedEntriesText.trim()
         if (text.length === 0) {
             cfg_bannedEntries = []
         } else {
@@ -54,18 +56,89 @@ KCM.SimpleKCM {
             cfg_bannedEntries = entries
         }
     }
-    
-    Component.onCompleted: {
-        updateTextAreaFromConfig()
-    }
-    
-    // Watch for configuration changes from outside
-    onCfg_bannedEntriesChanged: {
-        updateTextAreaFromConfig()
-    }
 
     Kirigami.FormLayout {
         id: formLayout
+
+        // Behavior section
+        Kirigami.Separator {
+            Kirigami.FormData.label: i18n("Behavior")
+            Kirigami.FormData.isSection: true
+        }
+
+        QQC2.CheckBox {
+            id: showInactiveCheckBox
+            Kirigami.FormData.label: i18n("Show Inactive:")
+            text: i18n("Show paused audio streams")
+            checked: false
+        }
+
+        QQC2.ComboBox {
+            id: itemAlignmentCombo
+            Kirigami.FormData.label: i18n("Item Alignment:")
+            model: [
+                i18n("Top"),
+                i18n("Bottom")
+            ]
+            currentIndex: 0
+        }
+
+        RowLayout {
+            Kirigami.FormData.label: i18n("Banned Applications:")
+
+            QQC2.Button {
+                id: bannedEntriesHelpButton
+                icon.name: "help-hint"
+                flat: true
+
+                QQC2.ToolTip {
+                    text: i18n("Enter application names to hide from the volume list.\n\nEach entry should be on a separate line:\n• Plain text: exact match (e.g., 'firefox')\n• Regex pattern: wrap with /pattern/ (e.g., '/chrom.*/i' for Chrome variants)\n\nRegex patterns support standard regex syntax:\n• .* = match any characters\n• ^ = start of string\n• $ = end of string\n• i flag = case insensitive")
+                    visible: bannedEntriesHelpButton.hovered
+                    delay: 500
+                }
+            }
+        }
+
+        QQC2.ScrollView {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 120
+
+            QQC2.TextArea {
+                id: bannedEntriesTextArea
+                placeholderText: i18n("Enter banned application names, one per line...\nExamples:\nfirefox\n/chrom.*/i")
+                wrapMode: TextArea.Wrap
+                selectByMouse: true
+                text: bannedEntriesText
+
+                onTextChanged: {
+                    if (text !== bannedEntriesText) {
+                        bannedEntriesText = text
+                    }
+                }
+            }
+        }
+
+        // Layout section
+        Kirigami.Separator {
+            Kirigami.FormData.label: i18n("Layout")
+            Kirigami.FormData.isSection: true
+        }
+
+        QQC2.SpinBox {
+            id: itemHeightSpinBox
+            Kirigami.FormData.label: i18n("Item Height (px):")
+            from: 32
+            to: 128
+            value: 64
+        }
+
+        QQC2.SpinBox {
+            id: iconSizeSpinBox
+            Kirigami.FormData.label: i18n("Icon Size (px):")
+            from: 16
+            to: 48
+            value: 24
+        }
 
         // Colors section
         Kirigami.Separator {
@@ -172,84 +245,6 @@ KCM.SimpleKCM {
                 text: i18nc("@info", "Note: font size may be adjusted based on available space.")
                 textFormat: Text.PlainText
                 font: Kirigami.Theme.smallFont
-            }
-        }
-
-        // Layout section
-        Kirigami.Separator {
-            Kirigami.FormData.label: i18n("Layout")
-            Kirigami.FormData.isSection: true
-        }
-
-        QQC2.SpinBox {
-            id: itemHeightSpinBox
-            Kirigami.FormData.label: i18n("Item Height (px):")
-            from: 32
-            to: 128
-            value: 64
-        }
-
-        QQC2.SpinBox {
-            id: iconSizeSpinBox
-            Kirigami.FormData.label: i18n("Icon Size (px):")
-            from: 16
-            to: 48
-            value: 24
-        }
-
-        // Behavior section
-        Kirigami.Separator {
-            Kirigami.FormData.label: i18n("Behavior")
-            Kirigami.FormData.isSection: true
-        }
-
-        QQC2.CheckBox {
-            id: showInactiveCheckBox
-            Kirigami.FormData.label: i18n("Show Inactive:")
-            text: i18n("Show paused audio streams")
-            checked: false
-        }
-
-        QQC2.ComboBox {
-            id: itemAlignmentCombo
-            Kirigami.FormData.label: i18n("Item Alignment:")
-            model: [
-                i18n("Top"),
-                i18n("Bottom")
-            ]
-            currentIndex: 0
-        }
-
-        RowLayout {
-            Kirigami.FormData.label: i18n("Banned Applications:")
-            
-            QQC2.Button {
-                id: bannedEntriesHelpButton
-                icon.name: "help-hint"
-                flat: true
-                
-                QQC2.ToolTip {
-                    text: i18n("Enter application names to hide from the volume list.\n\nEach entry should be on a separate line:\n• Plain text: exact match (e.g., 'firefox')\n• Regex pattern: wrap with /pattern/ (e.g., '/chrom.*/i' for Chrome variants)\n\nRegex patterns support standard regex syntax:\n• .* = match any characters\n• ^ = start of string\n• $ = end of string\n• i flag = case insensitive")
-                    visible: bannedEntriesHelpButton.hovered
-                    delay: 500
-                }
-            }
-        }
-
-        QQC2.ScrollView {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 120
-            
-            QQC2.TextArea {
-                id: bannedEntriesTextArea
-                placeholderText: i18n("Enter banned application names, one per line...\nExamples:\nfirefox\n/chrom.*/i")
-                wrapMode: TextArea.Wrap
-                selectByMouse: true
-                text: ""
-                
-                onTextChanged: {
-                    updateConfigFromTextArea()
-                }
             }
         }
     }
