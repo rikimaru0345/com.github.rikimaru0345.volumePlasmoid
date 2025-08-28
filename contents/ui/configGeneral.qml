@@ -24,6 +24,45 @@ KCM.SimpleKCM {
     property alias cfg_iconSize: iconSizeSpinBox.value
     property alias cfg_showInactive: showInactiveCheckBox.checked
     property alias cfg_itemAlignment: itemAlignmentCombo.currentIndex
+    property var cfg_bannedEntries: []
+    
+    // Convert configuration StringList to text area display
+    function updateTextAreaFromConfig() {
+        if (Array.isArray(cfg_bannedEntries)) {
+            bannedEntriesTextArea.text = cfg_bannedEntries.join('\n')
+        } else if (cfg_bannedEntries && cfg_bannedEntries.length !== undefined) {
+            // Handle QML list object
+            var items = []
+            for (var i = 0; i < cfg_bannedEntries.length; i++) {
+                items.push(cfg_bannedEntries[i])
+            }
+            bannedEntriesTextArea.text = items.join('\n')
+        } else {
+            bannedEntriesTextArea.text = ""
+        }
+    }
+    
+    // Convert text area content to StringList configuration
+    function updateConfigFromTextArea() {
+        var text = bannedEntriesTextArea.text.trim()
+        if (text.length === 0) {
+            cfg_bannedEntries = []
+        } else {
+            var entries = text.split('\n').filter(function(entry) {
+                return entry.trim().length > 0
+            })
+            cfg_bannedEntries = entries
+        }
+    }
+    
+    Component.onCompleted: {
+        updateTextAreaFromConfig()
+    }
+    
+    // Watch for configuration changes from outside
+    onCfg_bannedEntriesChanged: {
+        updateTextAreaFromConfig()
+    }
 
     Kirigami.FormLayout {
         id: formLayout
@@ -179,6 +218,39 @@ KCM.SimpleKCM {
                 i18n("Bottom")
             ]
             currentIndex: 0
+        }
+
+        RowLayout {
+            Kirigami.FormData.label: i18n("Banned Applications:")
+            
+            QQC2.Button {
+                id: bannedEntriesHelpButton
+                icon.name: "help-hint"
+                flat: true
+                
+                QQC2.ToolTip {
+                    text: i18n("Enter application names to hide from the volume list.\n\nEach entry should be on a separate line:\n• Plain text: exact match (e.g., 'firefox')\n• Regex pattern: wrap with /pattern/ (e.g., '/chrom.*/i' for Chrome variants)\n\nRegex patterns support standard regex syntax:\n• .* = match any characters\n• ^ = start of string\n• $ = end of string\n• i flag = case insensitive")
+                    visible: bannedEntriesHelpButton.hovered
+                    delay: 500
+                }
+            }
+        }
+
+        QQC2.ScrollView {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 120
+            
+            QQC2.TextArea {
+                id: bannedEntriesTextArea
+                placeholderText: i18n("Enter banned application names, one per line...\nExamples:\nfirefox\n/chrom.*/i")
+                wrapMode: TextArea.Wrap
+                selectByMouse: true
+                text: ""
+                
+                onTextChanged: {
+                    updateConfigFromTextArea()
+                }
+            }
         }
     }
 

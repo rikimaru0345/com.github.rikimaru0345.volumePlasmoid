@@ -19,11 +19,80 @@ PlasmoidItem {
     // Sorted application list - active streams first
     property var sortedAppModel: []
 
+    // Function to check if an app name matches any banned entry
+    function isAppBanned(appName) {
+        if (!appName || !plasmoid.configuration.bannedEntries) {
+            console.log('banlist: appname empty or bannedList empty')
+            return false
+        }
+
+        var rawBannedList = plasmoid.configuration.bannedEntries
+
+        var bannedList = []
+
+        // Handle different types of banned list data
+        if (Array.isArray(rawBannedList)) {
+            bannedList = rawBannedList
+        } else if (rawBannedList && rawBannedList.length !== undefined) {
+            // Handle QML list object - convert to regular array
+            console.log('Converting QML list object to array, length:', rawBannedList.length)
+            for (var i = 0; i < rawBannedList.length; i++) {
+                bannedList.push(rawBannedList[i])
+            }
+        } else if (typeof rawBannedList === 'string') {
+            // Handle string input (split by newlines)
+            bannedList = rawBannedList.split('\n').filter(function(entry) {
+                return entry.trim().length > 0
+            })
+        } else {
+            console.log('banlist is not a recognized format')
+            return false
+        }
+
+        console.log('Final bannedList array:', JSON.stringify(bannedList))
+
+        for (var i = 0; i < bannedList.length; i++) {
+            var entry = bannedList[i].trim()
+            if (entry.length === 0) continue
+
+            // Check if it's a regex pattern (wrapped with forward slashes)
+            if (entry.startsWith('/') && entry.lastIndexOf('/') > 0) {
+                try {
+                    var lastSlash = entry.lastIndexOf('/')
+                    var pattern = entry.substring(1, lastSlash)
+                    var flags = entry.substring(lastSlash + 1)
+                    if(flags.length === 0)
+                        flags = "i";
+
+                    console.log('will test regex pattern: ' + pattern);
+
+                    var regex = new RegExp(pattern, flags)
+                    if (regex.test(appName)) {
+                        return true
+                    }
+                } catch (e) {
+                    console.warn("Invalid regex pattern:", entry, e.message)
+                    // Fall back to exact match if regex is invalid
+                    if (appName === entry) {
+                        return true
+                    }
+                }
+            } else {
+                // Plain text - exact match
+                if (appName === entry) {
+                    return true
+                }
+            }
+        }
+
+        return false
+    }
+
     function updateSortedModel() {
         var streams = []
         for (var i = 0; i < appInstantiator.count; i++) {
             var stream = appInstantiator.objectAt(i)
-            if (stream) {
+            if (stream && !isAppBanned(stream.appName)) {
                 streams.push(stream)
             }
         }
@@ -41,6 +110,14 @@ PlasmoidItem {
     Component.onCompleted: {
         console.log("Main component completed")
         updateSortedModel()
+    }
+
+    // Update model when banned entries configuration changes
+    Connections {
+        target: plasmoid.configuration
+        function onBannedEntriesChanged() {
+            updateSortedModel()
+        }
     }
 
     ColumnLayout {

@@ -81,5 +81,9 @@
       </choices>
       <default>0</default>
     </entry>
+    <entry name="bannedEntries" type="StringList">
+      <label>List of banned application names (exact match or regex patterns)</label>
+      <default></default>
+    </entry>
   </group>
 </kcfg>
