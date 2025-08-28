@@ -7,6 +7,7 @@ import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.private.volume 0.1
 import org.kde.kirigami as Kirigami
+import org.kde.taskmanager as TaskManager
 
 PlasmoidItem {
     id: root
@@ -22,7 +23,7 @@ PlasmoidItem {
     // Function to check if an app name matches any banned entry
     function isAppBanned(appName) {
         if (!appName || !plasmoid.configuration.bannedEntries) {
-            console.log('banlist: appname empty or bannedList empty')
+            console.log('banlist: appname or bannedEntries empty')
             return false
         }
 
@@ -35,7 +36,6 @@ PlasmoidItem {
             bannedList = rawBannedList
         } else if (rawBannedList && rawBannedList.length !== undefined) {
             // Handle QML list object - convert to regular array
-            console.log('Converting QML list object to array, length:', rawBannedList.length)
             for (var i = 0; i < rawBannedList.length; i++) {
                 bannedList.push(rawBannedList[i])
             }
@@ -49,8 +49,6 @@ PlasmoidItem {
             return false
         }
 
-        console.log('Final bannedList array:', JSON.stringify(bannedList))
-
         for (var i = 0; i < bannedList.length; i++) {
             var entry = bannedList[i].trim()
             if (entry.length === 0) continue
@@ -63,8 +61,6 @@ PlasmoidItem {
                     var flags = entry.substring(lastSlash + 1)
                     if(flags.length === 0)
                         flags = "i";
-
-                    console.log('will test regex pattern: ' + pattern);
 
                     var regex = new RegExp(pattern, flags)
                     if (regex.test(appName)) {
@@ -217,25 +213,48 @@ PlasmoidItem {
                         return iconName
                     }
 
-                    // Debug: Check for any other icon-related properties
-                    // console.log("No IconName for", appName, "- checking other properties...")
+                    // Try to find the icon from the window manager using the PID
+                    var pid = model.Client?.properties["application.process.id"] ?? 0;
+
+                    if (pid > 0 && tasksModel) {
+                        console.log('tasksModelProps: ' + JSON.stringify({
+                                                                             pid,
+                                                                             tasksModelCount: tasksModel.count,
+                                                                             tasksModelLauncherCount: tasksModel.launcherCount,
+                                                                             tasksModelActivity: tasksModel.activity,
+
+                                                                         }))
+                        for (var i = 0; i < tasksModel.rowCount(); i++) {
+
+                            var taskIndex = tasksModel.index(i, 0)
+                            var taskPid = tasksModel.data(taskIndex, TaskManager.AbstractTasksModel.ProcessId)
+                            if (taskPid == pid) {
+                                // Found a matching window, use its icon!
+                                var taskIconName = tasksModel.data(taskIndex, TaskManager.AbstractTasksModel.DecorationRole)
+                                if (taskIconName && taskIconName !== "") {
+                                    console.log('returning taskIconName ' + taskIconName + ' for ' + appName + " with PID " + pid);
+                                    return taskIconName
+                                }
+                                // We found the right task, no need to keep searching
+                                break
+                            }
+                        }
+                    }
+
                     var clientProps = model.Client?.properties || {}
-                    // console.log("window.x11.display:", clientProps["window.x11.display"])
-                    // console.log("application.icon_name:", clientProps["application.icon_name"])
-                    // console.log("application.icon:", clientProps["application.icon"])
 
                     // Try other possible icon properties
                     var altIcon = clientProps["application.icon_name"] || clientProps["application.icon"]
                     if (altIcon) {
-                        // console.log("Found alternative icon:", altIcon)
+                        //console.log('returning altIcon ' + altIcon + ' for ' + appName);
                         return altIcon
                     }
 
                     // Fallback: try to derive icon from application binary name
                     var binaryName = clientProps["application.process.binary"] || ""
                     if (binaryName !== "") {
-                        var execName = binaryName.split('/').pop().toLowerCase()
-                        // console.log("Trying binary-based icon for", appName, "->", execName)
+                        var execName = binaryName.split('/').pop().toLowerCase();
+                        //console.log('returning binaryExecName ' + execName + ' for ' + appName);
                         return execName
                     }
 
@@ -265,6 +284,13 @@ PlasmoidItem {
             onCountChanged: {
                 updateSortedModel()
             }
+        }
+
+        // Tasks model to get window icons by PID
+        TaskManager.TasksModel {
+            id: tasksModel
+            virtualDesktop: -1
+            filterByScreen: false
         }
 
         // DebugPanel {
