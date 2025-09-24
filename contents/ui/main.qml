@@ -20,6 +20,7 @@ PlasmoidItem {
     // Sorted application list - active streams first
     property var sortedAppModel: []
 
+
     // Function to check if an app name matches any banned entry
     function isAppBanned(appName) {
         if (!appName || !plasmoid.configuration.bannedEntries) {
@@ -204,6 +205,24 @@ PlasmoidItem {
                 readonly property int pid: model.Client?.properties["application.process.id"] ?? 0
                 readonly property string appName: model.Client?.properties["application.name"] ?? ""
                 readonly property string windowTitle: model.Name || ""
+                readonly property int latencyMs: {
+                    // Get latency from model.Properties (which contains the PipeWire node properties)
+                    var nodeProps = model.Properties || {}
+                    var nodeLatency = nodeProps["node.latency"] || ""
+
+                    if (nodeLatency !== "") {
+                        var parts = nodeLatency.split("/")
+                        if (parts.length === 2) {
+                            var quant = parseInt(parts[0]) || 0
+                            var rate = parseInt(parts[1]) || 0
+                            if (rate > 0) {
+                                return Math.round((quant / rate) * 1000)
+                            }
+                        }
+                    }
+
+                    return 0  // Default if no latency info available
+                }
                 readonly property string iconSource: {
                     var iconName = model.IconName || ""
                     var appName = model.Client?.properties["application.name"] || ""
@@ -292,6 +311,7 @@ PlasmoidItem {
             virtualDesktop: -1
             filterByScreen: false
         }
+
 
         // DebugPanel {
         // id: debugPanel

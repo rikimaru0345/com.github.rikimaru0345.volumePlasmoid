@@ -68,32 +68,59 @@ Item {
                 Layout.fillWidth: true
                 spacing: 0
 
-                PlasmaComponents3.Label {
+                // First line: Title and Latency
+                RowLayout {
                     Layout.fillWidth: true
-                    text: customSlider.stream ? customSlider.stream.appName || "Unknown App" : "Unknown"
-                    color: customSlider.textColor
-                    font: plasmoid.configuration.autoFontAndSize ? Qt.font({
-                        family: Kirigami.Theme.defaultFont.family,
-                        pointSize: Kirigami.Theme.defaultFont.pointSize,
-                        weight: Font.Medium
-                    }) : Qt.font({
-                        family: plasmoid.configuration.fontFamily || Kirigami.Theme.defaultFont.family,
-                        pointSize: plasmoid.configuration.fontSize || Kirigami.Theme.defaultFont.pointSize,
-                        weight: Font.Medium
-                    })
-                    elide: Text.ElideRight
-                    verticalAlignment: Text.AlignVCenter
-                    opacity: (customSlider.stream && customSlider.stream.corked === true) ? 0.5 : 1.0
+                    spacing: 8
+
+                    PlasmaComponents3.Label {
+                        Layout.fillWidth: true
+                        text: customSlider.stream ? customSlider.stream.appName || "Unknown App" : "Unknown"
+                        color: customSlider.textColor
+                        font: plasmoid.configuration.autoFontAndSize ? Qt.font({
+                            family: Kirigami.Theme.defaultFont.family,
+                            pointSize: Kirigami.Theme.defaultFont.pointSize,
+                            weight: Font.Medium
+                        }) : Qt.font({
+                            family: plasmoid.configuration.fontFamily || Kirigami.Theme.defaultFont.family,
+                            pointSize: plasmoid.configuration.fontSize || Kirigami.Theme.defaultFont.pointSize,
+                            weight: Font.Medium
+                        })
+                        elide: Text.ElideRight
+                        verticalAlignment: Text.AlignVCenter
+                        opacity: (customSlider.stream && customSlider.stream.corked === true) ? 0.5 : 1.0
+                    }
+
+                    PlasmaComponents3.Label {
+                        Layout.preferredWidth: implicitWidth
+                        text: {
+                            if (!customSlider.stream)
+                                return "";
+
+                            var latencyMs = customSlider.stream.latencyMs || 0;
+                            return latencyMs > 0 ? latencyMs + "ms" : "--ms";
+                        }
+                        color: customSlider.textColor
+                        font: plasmoid.configuration.autoFontAndSize ? Kirigami.Theme.smallFont : Qt.font({
+                            family: plasmoid.configuration.fontFamily || Kirigami.Theme.defaultFont.family,
+                            pointSize: Math.max(8, (plasmoid.configuration.fontSize || Kirigami.Theme.defaultFont.pointSize) - 2),
+                            weight: Font.Normal
+                        })
+                        verticalAlignment: Text.AlignVCenter
+                        opacity: (customSlider.stream && customSlider.stream.corked === true) ? 0.3 : 0.7
+                        visible: customSlider.stream !== null
+                    }
                 }
 
+                // Second line: Window title (subtitle)
                 PlasmaComponents3.Label {
                     Layout.fillWidth: true
                     text: {
                         if (!customSlider.stream)
                             return "";
 
-                        var windowTitle = customSlider.stream.windowTitle || "";
                         var appName = customSlider.stream.appName || "";
+                        var windowTitle = customSlider.stream.windowTitle || "";
 
                         // Show window title if it's different from app name and not empty
                         if (windowTitle === "" || windowTitle === appName) {
