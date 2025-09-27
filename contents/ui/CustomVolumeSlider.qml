@@ -22,11 +22,13 @@ Item {
 
     // Volume conversion functions for future non-linear scaling
     function convertVolumeToDisplay(volume) {
-        return volume;
+        const r = Math.pow(volume, 3);
+        return r;
     }
 
     function convertDisplayToVolume(displayValue) {
-        return displayValue;
+        const r = Math.pow(displayValue, 1/3);
+        return r;
     }
 
     // Component properties
@@ -49,7 +51,7 @@ Item {
         anchors.bottom: parent.bottom
         radius: 8
         color: isHovered ? customSlider.hoverColor : customSlider.volumeFillColor
-        width: customSlider.volume > 0 ? Math.max(0, Math.min(parent.width, (customSlider.convertVolumeToDisplay(customSlider.volume) / customSlider.normalVolume) * parent.width)) : 0
+        width: customSlider.volume > 0 ? Math.max(0, Math.min(parent.width, (customSlider.convertVolumeToDisplay(customSlider.volume / customSlider.normalVolume) ) * parent.width)) : 0
     }
 
     // Content Overlay
@@ -153,7 +155,7 @@ Item {
 
         // Right Side - Volume Percentage
         PlasmaComponents3.Label {
-            text: customSlider.volume > 0 ? Math.round((customSlider.convertVolumeToDisplay(customSlider.volume) / customSlider.normalVolume) * 100) + "%" : "0%"
+            text: customSlider.volume > 0 ? Math.round((customSlider.convertVolumeToDisplay(customSlider.volume/ customSlider.normalVolume) ) * 100) + "%" : "0%"
             color: customSlider.textColor
             font: plasmoid.configuration.autoFontAndSize ? Qt.font({
                 family: Kirigami.Theme.defaultFont.family,
@@ -198,10 +200,12 @@ Item {
             if (!customSlider.stream || !customSlider.stream.model || customSlider.stream.muted === true)
                 return;
             var delta = wheel.angleDelta.y > 0 ? 1 : -1;
-            var volumeStep = customSlider.normalVolume * 0.05;
-            var currentDisplayVolume = customSlider.convertVolumeToDisplay(customSlider.volume);
-            var newDisplayVolume = currentDisplayVolume + (delta * volumeStep);
-            var newVolume = Math.max(PulseAudio.MinimalVolume, Math.min(customSlider.normalVolume, customSlider.convertDisplayToVolume(newDisplayVolume)));
+            var volumeStep = 0.05; // Step in 0-1 range
+            var currentNormalizedVolume = customSlider.volume / customSlider.normalVolume;
+            var currentDisplayVolume = customSlider.convertVolumeToDisplay(currentNormalizedVolume);
+            var newDisplayVolume = Math.max(0, Math.min(1, currentDisplayVolume + (delta * volumeStep)));
+            var newNormalizedVolume = customSlider.convertDisplayToVolume(newDisplayVolume);
+            var newVolume = Math.max(PulseAudio.MinimalVolume, Math.min(customSlider.normalVolume, newNormalizedVolume * customSlider.normalVolume));
 
             customSlider.stream.model.Volume = newVolume;
         }
@@ -210,9 +214,9 @@ Item {
             if (!customSlider.stream || !customSlider.stream.model || customSlider.stream.muted === true)
                 return;
             var clickX = Math.max(0, Math.min(width, mouseX));
-            var volumePercentage = clickX / width;
-            var displayVolume = volumePercentage * customSlider.normalVolume;
-            var newVolume = Math.max(PulseAudio.MinimalVolume, Math.min(customSlider.normalVolume, customSlider.convertDisplayToVolume(displayVolume)));
+            var displayVolumePercentage = clickX / width; // 0-1 range
+            var normalizedVolume = customSlider.convertDisplayToVolume(displayVolumePercentage);
+            var newVolume = Math.max(PulseAudio.MinimalVolume, Math.min(customSlider.normalVolume, normalizedVolume * customSlider.normalVolume));
 
             customSlider.stream.model.Volume = newVolume;
         }
