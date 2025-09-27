@@ -20,6 +20,15 @@ Item {
     property color hoverColor: plasmoid.configuration.hoverColor
     property color textColor: plasmoid.configuration.textColor
 
+    // Volume conversion functions for future non-linear scaling
+    function convertVolumeToDisplay(volume) {
+        return volume;
+    }
+
+    function convertDisplayToVolume(displayValue) {
+        return displayValue;
+    }
+
     // Component properties
     implicitHeight: plasmoid.configuration.itemHeight
     implicitWidth: parent ? parent.width : 300
@@ -40,7 +49,7 @@ Item {
         anchors.bottom: parent.bottom
         radius: 8
         color: isHovered ? customSlider.hoverColor : customSlider.volumeFillColor
-        width: customSlider.volume > 0 ? Math.max(0, Math.min(parent.width, (customSlider.volume / customSlider.normalVolume) * parent.width)) : 0
+        width: customSlider.volume > 0 ? Math.max(0, Math.min(parent.width, (customSlider.convertVolumeToDisplay(customSlider.volume) / customSlider.normalVolume) * parent.width)) : 0
     }
 
     // Content Overlay
@@ -144,7 +153,7 @@ Item {
 
         // Right Side - Volume Percentage
         PlasmaComponents3.Label {
-            text: customSlider.volume > 0 ? Math.round((customSlider.volume / customSlider.normalVolume) * 100) + "%" : "0%"
+            text: customSlider.volume > 0 ? Math.round((customSlider.convertVolumeToDisplay(customSlider.volume) / customSlider.normalVolume) * 100) + "%" : "0%"
             color: customSlider.textColor
             font: plasmoid.configuration.autoFontAndSize ? Qt.font({
                 family: Kirigami.Theme.defaultFont.family,
@@ -190,7 +199,9 @@ Item {
                 return;
             var delta = wheel.angleDelta.y > 0 ? 1 : -1;
             var volumeStep = customSlider.normalVolume * 0.05;
-            var newVolume = Math.max(PulseAudio.MinimalVolume, Math.min(customSlider.normalVolume, customSlider.volume + (delta * volumeStep)));
+            var currentDisplayVolume = customSlider.convertVolumeToDisplay(customSlider.volume);
+            var newDisplayVolume = currentDisplayVolume + (delta * volumeStep);
+            var newVolume = Math.max(PulseAudio.MinimalVolume, Math.min(customSlider.normalVolume, customSlider.convertDisplayToVolume(newDisplayVolume)));
 
             customSlider.stream.model.Volume = newVolume;
         }
@@ -200,7 +211,8 @@ Item {
                 return;
             var clickX = Math.max(0, Math.min(width, mouseX));
             var volumePercentage = clickX / width;
-            var newVolume = Math.max(PulseAudio.MinimalVolume, Math.min(customSlider.normalVolume, volumePercentage * customSlider.normalVolume));
+            var displayVolume = volumePercentage * customSlider.normalVolume;
+            var newVolume = Math.max(PulseAudio.MinimalVolume, Math.min(customSlider.normalVolume, customSlider.convertDisplayToVolume(displayVolume)));
 
             customSlider.stream.model.Volume = newVolume;
         }
