@@ -83,6 +83,54 @@ KCM.SimpleKCM {
             currentIndex: 0
         }
 
+        QQC2.SpinBox {
+            id: volumeExponentSpinBox
+            Kirigami.FormData.label: i18n("Volume Scale Exponent:")
+            from: 1 // 0.1 * 10
+            to: 10000 // 1000.0 * 10
+            value: (plasmoid.configuration.volumeExponent || 3.0) * 10 // Initialize from config
+            stepSize: 1
+
+            property real realValue: value / 10.0
+
+            // Timer for throttled configuration updates (instant apply pattern)
+            Timer {
+                id: serializeTimer
+                interval: 300
+                onTriggered: {
+                    // Directly update configuration bypassing the Apply button
+                    plasmoid.configuration.volumeExponent = volumeExponentSpinBox.realValue
+                }
+            }
+
+            onValueChanged: {
+                // Start the serialize timer on any value change
+                serializeTimer.start()
+            }
+
+            // Handle mouse wheel events
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.NoButton
+                onWheel: wheel => {
+                    var delta = wheel.angleDelta.y > 0 ? 1 : -1
+                    var newValue = volumeExponentSpinBox.value + delta
+                    if (newValue >= volumeExponentSpinBox.from && newValue <= volumeExponentSpinBox.to) {
+                        volumeExponentSpinBox.value = newValue
+                    }
+                    wheel.accepted = true
+                }
+            }
+
+            textFromValue: function(value, locale) {
+                return Number(value / 10.0).toFixed(1)
+            }
+
+            valueFromText: function(text, locale) {
+                return Math.round(Number(text) * 10)
+            }
+        }
+
         RowLayout {
             Kirigami.FormData.label: i18n("Banned Applications:")
 

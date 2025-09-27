@@ -20,14 +20,17 @@ Item {
     property color hoverColor: plasmoid.configuration.hoverColor
     property color textColor: plasmoid.configuration.textColor
 
-    // Volume conversion functions for future non-linear scaling
+    // Reactive property for volume exponent to trigger updates when changed
+    property real volumeExponent: plasmoid.configuration.volumeExponent || 3.0
+
+    // Volume conversion functions for non-linear scaling
     function convertVolumeToDisplay(volume) {
-        const r = Math.pow(volume, 3);
+        const r = Math.pow(volume, volumeExponent);
         return r;
     }
 
     function convertDisplayToVolume(displayValue) {
-        const r = Math.pow(displayValue, 1/3);
+        const r = Math.pow(displayValue, 1 / volumeExponent);
         return r;
     }
 
@@ -51,7 +54,7 @@ Item {
         anchors.bottom: parent.bottom
         radius: 8
         color: isHovered ? customSlider.hoverColor : customSlider.volumeFillColor
-        width: customSlider.volume > 0 ? Math.max(0, Math.min(parent.width, (customSlider.convertVolumeToDisplay(customSlider.volume / customSlider.normalVolume) ) * parent.width)) : 0
+        width: customSlider.volume > 0 ? Math.max(0, Math.min(parent.width, (customSlider.convertVolumeToDisplay(customSlider.volume / customSlider.normalVolume)) * parent.width)) : 0
     }
 
     // Content Overlay
@@ -143,7 +146,7 @@ Item {
                     color: customSlider.textColor
                     font: plasmoid.configuration.autoFontAndSize ? Kirigami.Theme.smallFont : Qt.font({
                         family: plasmoid.configuration.fontFamily || Kirigami.Theme.defaultFont.family,
-                        pointSize: Math.max(8, (plasmoid.configuration.fontSize || Kirigami.Theme.defaultFont.pointSize) - 2),
+                        pointSize: Math.max(8, (plasmoid.configuration.fontSize || Kirigami.Theme.defaultFont.pointSize) - 2)
                     })
                     elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
@@ -155,7 +158,7 @@ Item {
 
         // Right Side - Volume Percentage
         PlasmaComponents3.Label {
-            text: customSlider.volume > 0 ? Math.round((customSlider.convertVolumeToDisplay(customSlider.volume/ customSlider.normalVolume) ) * 100) + "%" : "0%"
+            text: customSlider.volume > 0 ? Math.round((customSlider.convertVolumeToDisplay(customSlider.volume / customSlider.normalVolume)) * 100) + "%" : "0%"
             color: customSlider.textColor
             font: plasmoid.configuration.autoFontAndSize ? Qt.font({
                 family: Kirigami.Theme.defaultFont.family,

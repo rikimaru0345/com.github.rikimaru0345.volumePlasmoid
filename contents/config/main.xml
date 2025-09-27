@@ -85,5 +85,10 @@
       <label>List of banned application names (exact match or regex patterns)</label>
       <default></default>
     </entry>
+    <entry name="volumeExponent" type="Double">
+      <label>Exponent for volume conversion (non-linear scaling)</label>
+      <default>3.0</default>
+      <min>0.001</min>
+    </entry>
   </group>
 </kcfg>
