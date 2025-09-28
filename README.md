@@ -1,20 +1,34 @@
 # Volume Plasmoid
 
-A simple KDE Plasma desktop widget that displays the current system volume percentage in a box on your desktop.
+This is a KDE Plasma desktop widget.
+
+It shows a volume slider for each audio stream / application.
 
 ## Features
 
-- Shows current system volume percentage
-- Updates every 2 seconds
-- Can be placed anywhere on the desktop
-- Compatible with KDE 6.4
-- Uses PulseAudio for volume detection
+### Core Functionality
+- **Multi-stream volume control** - Individual volume sliders for each active audio application
+- **Interactive volume adjustment** - Can use scrollwheel or click on each bar to change volume
+- **Application filtering** - Hide unwanted applications with simple banlist (also supports regex)
+- **Audio latency display** - Shows real-time latency for each audio stream
+- **Customizable appearance** - Can change all colors, spacing, border radius, alignment, font config, ...
+
+#### Application Filtering Examples
+```
+# Exact match
+firefox
+
+# Case-insensitive regex for Chrome variants
+/chrom.*/i
+
+# Match any browser
+/(firefox|chrome|chromium)/i
+```
 
 ## Requirements
-
 - KDE Plasma 6.4+
-- PulseAudio and `pactl` command
-- `kpackagetool6` (or `kpackagetool5` for older systems)
+- PipeWire or PulseAudio (automatically detected)
+- `kpackagetool6` for installation
 
 ## Installation
 
@@ -27,48 +41,61 @@ A simple KDE Plasma desktop widget that displays the current system volume perce
 ## Adding to Desktop
 
 After installation:
-1. Right-click on your desktop
+1. Right-click on your desktop or panel
 2. Select "Add Widgets..."
 3. Search for "Volume Display"
-4. Drag the widget to your desired location on the desktop
+4. Drag the widget to your desired location
+
 
 ## Scripts
 
 - `install.sh` - Install the plasmoid
 - `remove.sh` - Remove the plasmoid
-- `test.sh` - Test dependencies and debug information
-
-## Removal
-
-To remove the plasmoid:
-```bash
-./remove.sh
-```
+- `rundev.sh` - Run development version
 
 ## Troubleshooting
 
-### Volume not showing
-- Ensure PulseAudio is running: `pulseaudio --check`
-- Test volume command manually: `pactl get-sink-volume @DEFAULT_SINK@`
-- Check if `pactl` is installed: `which pactl`
+### No audio streams showing
+- Ensure audio applications are actively playing (not just open)
+- Check if PipeWire/PulseAudio is running
+- Try toggling "Show Inactive" in configuration if streams are paused
 
-### Widget not appearing
-- Check if installation was successful: `./test.sh`
-- Look for errors in plasma logs: `journalctl -f | grep plasma`
-- Try restarting plasma: `systemctl --user restart plasma-plasmashell`
+### Widget not appearing after installation
+- Restart Plasma: `systemctl --user restart plasma-plasmashell`
+- Check installation: `kpackagetool6 --type Plasma/Applet --list | grep volume`
+- Look for errors: `journalctl --user -f | grep plasma`
+
+### Volume control not working
+- Verify the application isn't muted in system volume control
+- Check if the stream supports volume adjustment (some system sounds don't)
+- Try clicking at different positions on the volume bar
 
 ### Installation issues
-- Make sure you have KDE development tools installed
-- On Arch Linux: `sudo pacman -S plasma-framework`
-- On Ubuntu/Debian: `sudo apt install plasma-framework-dev`
+**Arch Linux:**
+```bash
+sudo pacman -S plasma-framework
+```
+
+**Ubuntu/Debian:**
+```bash
+sudo apt install plasma-framework-dev
+```
+
+**Fedora:**
+```bash
+sudo dnf install kf6-plasma-devel
+```
 
 ## Development
 
-The plasmoid consists of:
-- `metadata.json` - Plasmoid configuration and metadata
-- `contents/ui/main.qml` - Main QML interface file
+### Testing Changes
+```bash
+# Run development version without installation
+./rundev.sh
 
-To modify the update interval, edit the `interval` property in `main.qml` (currently set to 2000ms).
+# Install development version
+./install.sh
+```
 
 ## License
 
