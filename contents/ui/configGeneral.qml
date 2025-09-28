@@ -4,6 +4,7 @@ import QtQuick.Layouts 1.15
 import Qt.labs.platform as Platform
 import org.kde.kirigami 2.20 as Kirigami
 import org.kde.kcmutils as KCM
+import org.kde.kquickcontrols as KQControls
 
 KCM.SimpleKCM {
     property alias cfg_backgroundColor: backgroundColorButton.color
@@ -72,32 +73,36 @@ KCM.SimpleKCM {
             Kirigami.FormData.isSection: true
         }
 
-        ColorPickerButton {
+        KQControls.ColorButton {
             id: backgroundColorButton
             Kirigami.FormData.label: i18n("Background Color:")
             color: "#4a5568"
-            label: i18n("Background Color")
+            showAlphaChannel: true
+            dialogTitle: i18n("Background Color")
         }
 
-        ColorPickerButton {
+        KQControls.ColorButton {
             id: volumeFillColorButton
             Kirigami.FormData.label: i18n("Volume Fill Color:")
             color: "#667eea"
-            label: i18n("Volume Fill Color")
+            showAlphaChannel: true
+            dialogTitle: i18n("Volume Fill Color")
         }
 
-        ColorPickerButton {
+        KQControls.ColorButton {
             id: hoverColorButton
             Kirigami.FormData.label: i18n("Hover Color:")
             color: "#5a6fd8"
-            label: i18n("Hover Color")
+            showAlphaChannel: true
+            dialogTitle: i18n("Hover Color")
         }
 
-        ColorPickerButton {
+        KQControls.ColorButton {
             id: textColorButton
             Kirigami.FormData.label: i18n("Text Color:")
             color: "#ffffff"
-            label: i18n("Text Color")
+            showAlphaChannel: true
+            dialogTitle: i18n("Text Color")
         }
 
         // Font section
