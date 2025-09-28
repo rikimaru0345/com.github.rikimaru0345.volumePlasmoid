@@ -67,6 +67,18 @@
       <min>0</min>
       <max>500</max>
     </entry>
+    <entry name="itemSpacing" type="Int">
+      <label>Gap between volume sliders in pixels</label>
+      <default>6</default>
+      <min>0</min>
+      <max>10000</max>
+    </entry>
+    <entry name="borderRadius" type="Int">
+      <label>Border radius for volume sliders in pixels</label>
+      <default>8</default>
+      <min>0</min>
+      <max>10000</max>
+    </entry>
 
     <!-- Behavior Settings -->
     <entry name="showInactive" type="Bool">

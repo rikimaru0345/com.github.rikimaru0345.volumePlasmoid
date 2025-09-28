@@ -137,7 +137,7 @@ PlasmoidItem {
                 id: appColumn
                 width: parent.width
                 height: parent.height
-                spacing: 2
+                spacing: plasmoid.configuration.itemSpacing
 
                 // Top spacer for bottom alignment
                 Item {

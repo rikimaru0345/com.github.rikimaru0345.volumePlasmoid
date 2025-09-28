@@ -42,7 +42,7 @@ Item {
     Rectangle {
         id: background
         anchors.fill: parent
-        radius: 8
+        radius: plasmoid.configuration.borderRadius
         color: customSlider.backgroundColor
     }
 
@@ -52,7 +52,7 @@ Item {
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        radius: 8
+        radius: plasmoid.configuration.borderRadius
         color: isHovered ? customSlider.hoverColor : customSlider.volumeFillColor
         width: customSlider.volume > 0 ? Math.max(0, Math.min(parent.width, (customSlider.convertVolumeToDisplay(customSlider.volume / customSlider.normalVolume)) * parent.width)) : 0
     }

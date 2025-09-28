@@ -22,11 +22,13 @@ KCM.SimpleKCM {
 
     property alias cfg_itemHeight: itemHeightSpinBox.value
     property alias cfg_iconSize: iconSizeSpinBox.value
+    property alias cfg_itemSpacing: itemSpacingSpinBox.value
+    property alias cfg_borderRadius: borderRadiusSpinBox.value
 
     Kirigami.FormLayout {
         id: formLayout
 
-// Layout section
+        // Layout section
         Kirigami.Separator {
             Kirigami.FormData.label: i18n("Layout")
             Kirigami.FormData.isSection: true
@@ -46,6 +48,22 @@ KCM.SimpleKCM {
             from: 16
             to: 48
             value: 24
+        }
+
+        QQC2.SpinBox {
+            id: itemSpacingSpinBox
+            Kirigami.FormData.label: i18n("Gap Between Sliders (px):")
+            from: 0
+            to: 16
+            value: 6
+        }
+
+        QQC2.SpinBox {
+            id: borderRadiusSpinBox
+            Kirigami.FormData.label: i18n("Border Radius (px):")
+            from: 0
+            to: 20
+            value: 8
         }
 
         // Colors section
@@ -121,7 +139,7 @@ KCM.SimpleKCM {
                 checked: !cfg_autoFontAndSize
                 onClicked: {
                     if (cfg_fontFamily === "") {
-                        fontDialog.fontChosen = Kirigami.Theme.defaultFont
+                        fontDialog.fontChosen = Kirigami.Theme.defaultFont;
                     }
                 }
             }
@@ -131,8 +149,8 @@ KCM.SimpleKCM {
                 icon.name: "settings-configure"
                 enabled: manualFontAndSizeRadioButton.checked
                 onClicked: {
-                    fontDialog.currentFont = fontDialog.fontChosen
-                    fontDialog.open()
+                    fontDialog.currentFont = fontDialog.fontChosen;
+                    fontDialog.open();
                 }
             }
         }
@@ -167,7 +185,7 @@ KCM.SimpleKCM {
         property font fontChosen: Kirigami.Theme.defaultFont
 
         onAccepted: {
-            fontChosen = font
+            fontChosen = font;
         }
     }
 }
