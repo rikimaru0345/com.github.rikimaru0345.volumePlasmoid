@@ -7,4 +7,9 @@ ConfigModel {
         icon: "preferences-desktop-color"
         source: "configGeneral.qml"
     }
+    ConfigCategory {
+        name: i18n("Behavior")
+        icon: "preferences-system-performance"
+        source: "configBehavior.qml"
+    }
 }
