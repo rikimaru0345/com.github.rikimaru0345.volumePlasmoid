@@ -115,14 +115,14 @@ Item {
                             return latencyMs > 0 ? latencyMs + "ms" : "--ms";
                         }
                         color: customSlider.textColor
-                        font: plasmoid.configuration.autoFontAndSize ? Kirigami.Theme.smallFont : Qt.font({
+                        font: Qt.font({
                             family: plasmoid.configuration.fontFamily || Kirigami.Theme.defaultFont.family,
-                            pointSize: Math.max(8, (plasmoid.configuration.fontSize || Kirigami.Theme.defaultFont.pointSize) - 2),
+                            pointSize: plasmoid.configuration.latencyLabelFontSize || 8,
                             weight: Font.Normal
                         })
                         verticalAlignment: Text.AlignVCenter
                         opacity: (customSlider.stream && customSlider.stream.corked === true) ? 0.3 : 0.7
-                        visible: customSlider.stream !== null
+                        visible: plasmoid.configuration.showLatencyLabel && customSlider.stream !== null
                     }
                 }
 

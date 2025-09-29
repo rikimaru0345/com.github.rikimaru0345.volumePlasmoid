@@ -102,5 +102,15 @@
       <default>3.0</default>
       <min>0.001</min>
     </entry>
+    <entry name="showLatencyLabel" type="Bool">
+      <label>Show latency label</label>
+      <default>true</default>
+    </entry>
+    <entry name="latencyLabelFontSize" type="Int">
+      <label>Latency label font size</label>
+      <default>8</default>
+      <min>4</min>
+      <max>100</max>
+    </entry>
   </group>
 </kcfg>

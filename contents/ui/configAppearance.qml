@@ -25,6 +25,8 @@ KCM.SimpleKCM {
     property alias cfg_iconSize: iconSizeSpinBox.value
     property alias cfg_itemSpacing: itemSpacingSpinBox.value
     property alias cfg_borderRadius: borderRadiusSpinBox.value
+    property alias cfg_showLatencyLabel: showLatencyLabelCheckBox.checked
+    property alias cfg_latencyLabelFontSize: latencyLabelFontSizeSpinBox.value
 
     Kirigami.FormLayout {
         id: formLayout
@@ -65,6 +67,27 @@ KCM.SimpleKCM {
             from: 0
             to: 20
             value: 8
+        }
+
+        // Latency Label section
+        Kirigami.Separator {
+            Kirigami.FormData.label: i18n("Audio Latency")
+            Kirigami.FormData.isSection: true
+        }
+
+        QQC2.CheckBox {
+            id: showLatencyLabelCheckBox
+            Kirigami.FormData.label: i18n("Show Latency:")
+            checked: true
+        }
+
+        QQC2.SpinBox {
+            id: latencyLabelFontSizeSpinBox
+            Kirigami.FormData.label: i18n("Font Size (pt):")
+            from: 6
+            to: 24
+            value: 8
+            enabled: showLatencyLabelCheckBox.checked
         }
 
         // Colors section

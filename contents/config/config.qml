@@ -5,7 +5,7 @@ ConfigModel {
     ConfigCategory {
         name: i18n("Appearance")
         icon: "preferences-desktop-color"
-        source: "configGeneral.qml"
+        source: "configAppearance.qml"
     }
     ConfigCategory {
         name: i18n("Behavior")
