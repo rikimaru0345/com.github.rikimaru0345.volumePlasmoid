@@ -23,6 +23,47 @@ Item {
     // Reactive property for volume exponent to trigger updates when changed
     property real volumeExponent: plasmoid.configuration.volumeExponent || 3.0
 
+    // Helper function to parse font from QFont::toString() format
+    // Format: family,pointSize,pixelSize,styleHint,weight,style,underline,strikeOut,fixedPitch,...
+    function parseFontString(fontString) {
+        if (!fontString || fontString === "") {
+            return Qt.font({});
+        }
+
+        var parts = fontString.split(',');
+        if (parts.length < 5) {
+            return Qt.font({});
+        }
+
+        return Qt.font({
+            family: parts[0],
+            pointSize: parseInt(parts[1]) || 10,
+            weight: parseInt(parts[4]) || Font.Normal,
+            italic: parts.length > 5 ? (parseInt(parts[5]) === 1) : false
+        });
+    }
+
+    // Fonts deserialized from configuration strings - use direct binding
+    property font mainLabelFontObj: {
+        var str = plasmoid.configuration.mainLabelFont;
+        return parseFontString(str);
+    }
+
+    property font latencyLabelFontObj: {
+        var str = plasmoid.configuration.latencyLabelFont;
+        return parseFontString(str);
+    }
+
+    property font subtitleLabelFontObj: {
+        var str = plasmoid.configuration.subtitleLabelFont;
+        return parseFontString(str);
+    }
+
+    property font volumePercentageFontObj: {
+        var str = plasmoid.configuration.volumePercentageFont;
+        return parseFontString(str);
+    }
+
     // Volume conversion functions for non-linear scaling
     function convertVolumeToDisplay(volume) {
         const r = Math.pow(volume, volumeExponent);
@@ -91,15 +132,7 @@ Item {
                         Layout.fillWidth: true
                         text: customSlider.stream ? customSlider.stream.appName || "Unknown App" : "Unknown"
                         color: customSlider.textColor
-                        font: plasmoid.configuration.autoFontAndSize ? Qt.font({
-                            family: Kirigami.Theme.defaultFont.family,
-                            pointSize: Kirigami.Theme.defaultFont.pointSize,
-                            weight: Font.Medium
-                        }) : Qt.font({
-                            family: plasmoid.configuration.fontFamily || Kirigami.Theme.defaultFont.family,
-                            pointSize: plasmoid.configuration.fontSize || Kirigami.Theme.defaultFont.pointSize,
-                            weight: Font.Medium
-                        })
+                        font: customSlider.mainLabelFontObj
                         elide: Text.ElideRight
                         verticalAlignment: Text.AlignVCenter
                         opacity: (customSlider.stream && customSlider.stream.corked === true) ? 0.5 : 1.0
@@ -115,11 +148,7 @@ Item {
                             return latencyMs > 0 ? latencyMs + "ms" : "--ms";
                         }
                         color: customSlider.textColor
-                        font: Qt.font({
-                            family: plasmoid.configuration.fontFamily || Kirigami.Theme.defaultFont.family,
-                            pointSize: plasmoid.configuration.latencyLabelFontSize || 8,
-                            weight: Font.Normal
-                        })
+                        font: customSlider.latencyLabelFontObj
                         verticalAlignment: Text.AlignVCenter
                         opacity: (customSlider.stream && customSlider.stream.corked === true) ? 0.3 : 0.7
                         visible: plasmoid.configuration.showLatencyLabel && customSlider.stream !== null
@@ -144,10 +173,7 @@ Item {
                         return windowTitle;
                     }
                     color: customSlider.textColor
-                    font: plasmoid.configuration.autoFontAndSize ? Kirigami.Theme.smallFont : Qt.font({
-                        family: plasmoid.configuration.fontFamily || Kirigami.Theme.defaultFont.family,
-                        pointSize: Math.max(8, (plasmoid.configuration.fontSize || Kirigami.Theme.defaultFont.pointSize) - 2)
-                    })
+                    font: customSlider.subtitleLabelFontObj
                     elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
                     opacity: (customSlider.stream && customSlider.stream.corked === true) ? 0.3 : 0.7
@@ -160,15 +186,7 @@ Item {
         PlasmaComponents3.Label {
             text: customSlider.volume > 0 ? Math.round((customSlider.convertVolumeToDisplay(customSlider.volume / customSlider.normalVolume)) * 100) + "%" : "0%"
             color: customSlider.textColor
-            font: plasmoid.configuration.autoFontAndSize ? Qt.font({
-                family: Kirigami.Theme.defaultFont.family,
-                pointSize: Kirigami.Theme.defaultFont.pointSize,
-                weight: Font.Bold
-            }) : Qt.font({
-                family: plasmoid.configuration.fontFamily || Kirigami.Theme.defaultFont.family,
-                pointSize: plasmoid.configuration.fontSize || Kirigami.Theme.defaultFont.pointSize,
-                weight: 600
-            })
+            font: customSlider.volumePercentageFontObj
             verticalAlignment: Text.AlignVCenter
             opacity: (customSlider.stream && customSlider.stream.corked === true) ? 0.5 : 1.0
         }

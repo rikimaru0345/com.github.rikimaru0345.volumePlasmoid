@@ -1,7 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15 as QQC2
 import QtQuick.Layouts 1.15
-import Qt.labs.platform as Platform
 import org.kde.kirigami 2.20 as Kirigami
 import org.kde.kcmutils as KCM
 import org.kde.kquickcontrols as KQControls
@@ -12,21 +11,31 @@ KCM.SimpleKCM {
     property alias cfg_hoverColor: hoverColorButton.color
     property alias cfg_textColor: textColorButton.color
 
-    // Font properties following digital clock approach
-    property alias cfg_autoFontAndSize: autoFontAndSizeRadioButton.checked
-    property alias cfg_fontFamily: fontDialog.fontChosen.family
-    property alias cfg_boldText: fontDialog.fontChosen.bold
-    property alias cfg_italicText: fontDialog.fontChosen.italic
-    property alias cfg_fontWeight: fontDialog.fontChosen.weight
-    property alias cfg_fontStyleName: fontDialog.fontChosen.styleName
-    property alias cfg_fontSize: fontDialog.fontChosen.pointSize
-
     property alias cfg_itemHeight: itemHeightSpinBox.value
     property alias cfg_iconSize: iconSizeSpinBox.value
     property alias cfg_itemSpacing: itemSpacingSpinBox.value
     property alias cfg_borderRadius: borderRadiusSpinBox.value
     property alias cfg_showLatencyLabel: showLatencyLabelCheckBox.checked
-    property alias cfg_latencyLabelFontSize: latencyLabelFontSizeSpinBox.value
+
+    // Font string properties
+    property string cfg_mainLabelFont
+    property string cfg_latencyLabelFont
+    property string cfg_subtitleLabelFont
+    property string cfg_volumePercentageFont
+
+    // Working fonts for dialogs
+    property font mainLabelFont
+    property font latencyLabelFont
+    property font subtitleLabelFont
+    property font volumePercentageFont
+
+    Component.onCompleted: {
+        // Deserialize font strings to font objects
+        mainLabelFont.fromString(cfg_mainLabelFont);
+        latencyLabelFont.fromString(cfg_latencyLabelFont);
+        subtitleLabelFont.fromString(cfg_subtitleLabelFont);
+        volumePercentageFont.fromString(cfg_volumePercentageFont);
+    }
 
     Kirigami.FormLayout {
         id: formLayout
@@ -81,15 +90,6 @@ KCM.SimpleKCM {
             checked: true
         }
 
-        QQC2.SpinBox {
-            id: latencyLabelFontSizeSpinBox
-            Kirigami.FormData.label: i18n("Font Size (pt):")
-            from: 6
-            to: 24
-            value: 8
-            enabled: showLatencyLabelCheckBox.checked
-        }
-
         // Colors section
         Kirigami.Separator {
             Kirigami.FormData.label: i18n("Colors")
@@ -128,92 +128,218 @@ KCM.SimpleKCM {
             dialogTitle: i18n("Text Color")
         }
 
-        // Font section
+        // Fonts section
         Kirigami.Separator {
-            Kirigami.FormData.label: i18n("Font")
+            Kirigami.FormData.label: i18n("Fonts")
             Kirigami.FormData.isSection: true
         }
 
-        QQC2.ButtonGroup {
-            buttons: [autoFontAndSizeRadioButton, manualFontAndSizeRadioButton]
+        QQC2.Label {
+            text: i18n("Note: Font sizes may be adjusted based on available space.")
+            textFormat: Text.PlainText
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            font: Kirigami.Theme.smallFont
+            Kirigami.FormData.buddyFor: mainLabelButton
         }
 
-        ColumnLayout {
-            spacing: Kirigami.Units.smallSpacing
-            Kirigami.FormData.label: i18nc("@label:group", "Text display:")
-            Kirigami.FormData.buddyFor: autoFontAndSizeRadioButton
-
-            QQC2.RadioButton {
-                id: autoFontAndSizeRadioButton
-                text: i18nc("@option:radio", "Automatic")
-            }
-
-            QQC2.Label {
-                text: i18nc("@label", "Text will follow the system font and scale appropriately.")
-                Layout.leftMargin: autoFontAndSizeRadioButton.indicator.width + autoFontAndSizeRadioButton.spacing
-                textFormat: Text.PlainText
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                font: Kirigami.Theme.smallFont
-            }
-        }
-
+        // Main Label Font
         RowLayout {
+            Kirigami.FormData.label: i18n("Main Label:")
             spacing: Kirigami.Units.smallSpacing
-
-            QQC2.RadioButton {
-                id: manualFontAndSizeRadioButton
-                text: i18nc("@option:radio setting for manually configuring the font settings", "Manual")
-                checked: !cfg_autoFontAndSize
-                onClicked: {
-                    if (cfg_fontFamily === "") {
-                        fontDialog.fontChosen = Kirigami.Theme.defaultFont;
-                    }
-                }
-            }
 
             QQC2.Button {
-                text: i18nc("@action:button", "Choose Style…")
-                icon.name: "settings-configure"
-                enabled: manualFontAndSizeRadioButton.checked
+                id: mainLabelButton
+                text: i18n("Choose Font...")
+                icon.name: "preferences-desktop-font"
                 onClicked: {
-                    fontDialog.currentFont = fontDialog.fontChosen;
-                    fontDialog.open();
+                    mainLabelFontDialog.selectedFont = mainLabelFont;
+                    mainLabelFontDialog.open();
                 }
             }
         }
 
-        ColumnLayout {
+        QQC2.Label {
+            Layout.leftMargin: Kirigami.Units.largeSpacing
+            text: i18nc("@info %1 is the font size, %2 is the font family", "%1pt %2", mainLabelFont.pointSize, mainLabelFont.family)
+            textFormat: Text.PlainText
+            font: mainLabelFont
+        }
+
+        // Latency Label Font
+        RowLayout {
+            Kirigami.FormData.label: i18n("Latency Label:")
+            spacing: Kirigami.Units.smallSpacing
+            enabled: showLatencyLabelCheckBox.checked
+
+            QQC2.Button {
+                id: latencyLabelButton
+                text: i18n("Choose Font...")
+                icon.name: "preferences-desktop-font"
+                onClicked: {
+                    latencyLabelFontDialog.selectedFont = latencyLabelFont;
+                    latencyLabelFontDialog.open();
+                }
+            }
+        }
+
+        QQC2.Label {
+            Layout.leftMargin: Kirigami.Units.largeSpacing
+            text: i18nc("@info %1 is the font size, %2 is the font family", "%1pt %2", latencyLabelFont.pointSize, latencyLabelFont.family)
+            textFormat: Text.PlainText
+            font: latencyLabelFont
+            enabled: showLatencyLabelCheckBox.checked
+        }
+
+        // Subtitle Label Font
+        RowLayout {
+            Kirigami.FormData.label: i18n("Subtitle Label:")
             spacing: Kirigami.Units.smallSpacing
 
-            QQC2.Label {
-                visible: manualFontAndSizeRadioButton.checked
-                Layout.leftMargin: manualFontAndSizeRadioButton.indicator.width + manualFontAndSizeRadioButton.spacing
-                text: i18nc("@info %1 is the font size, %2 is the font family", "%1pt %2", cfg_fontSize, fontDialog.fontChosen.family)
-                textFormat: Text.PlainText
-                font: fontDialog.fontChosen
+            QQC2.Button {
+                id: subtitleLabelButton
+                text: i18n("Choose Font...")
+                icon.name: "preferences-desktop-font"
+                onClicked: {
+                    subtitleLabelFontDialog.selectedFont = subtitleLabelFont;
+                    subtitleLabelFontDialog.open();
+                }
             }
-            QQC2.Label {
-                visible: manualFontAndSizeRadioButton.checked
-                Layout.leftMargin: manualFontAndSizeRadioButton.indicator.width + manualFontAndSizeRadioButton.spacing
-                text: i18nc("@info", "Note: font size may be adjusted based on available space.")
-                textFormat: Text.PlainText
-                font: Kirigami.Theme.smallFont
+        }
+
+        QQC2.Label {
+            Layout.leftMargin: Kirigami.Units.largeSpacing
+            text: i18nc("@info %1 is the font size, %2 is the font family", "%1pt %2", subtitleLabelFont.pointSize, subtitleLabelFont.family)
+            textFormat: Text.PlainText
+            font: subtitleLabelFont
+        }
+
+        // Volume Percentage Font
+        RowLayout {
+            Kirigami.FormData.label: i18n("Volume Percentage:")
+            spacing: Kirigami.Units.smallSpacing
+
+            QQC2.Button {
+                id: volumePercentageButton
+                text: i18n("Choose Font...")
+                icon.name: "preferences-desktop-font"
+                onClicked: {
+                    volumePercentageFontDialog.selectedFont = volumePercentageFont;
+                    volumePercentageFontDialog.open();
+                }
             }
+        }
+
+        QQC2.Label {
+            Layout.leftMargin: Kirigami.Units.largeSpacing
+            text: i18nc("@info %1 is the font size, %2 is the font family", "%1pt %2", volumePercentageFont.pointSize, volumePercentageFont.family)
+            textFormat: Text.PlainText
+            font: volumePercentageFont
         }
     }
 
-    // Font dialog following the digital clock approach
-    Platform.FontDialog {
-        id: fontDialog
-        title: i18nc("@title:window", "Choose a Font")
-        modality: Qt.WindowModal
-        parentWindow: parent.Window.window
+    // Font Picker Dialogs
+    FontPickerDialog {
+        id: mainLabelFontDialog
+        parent: formLayout.Window.window.contentItem
 
-        property font fontChosen: Kirigami.Theme.defaultFont
+        onFontChanged: (font) => {
+            // Live preview: immediately apply to plasmoid (bypasses Apply button)
+            plasmoid.configuration.mainLabelFont = font.toString();
+            mainLabelFont = font;
+            cfg_mainLabelFont = font.toString();
+        }
 
-        onAccepted: {
-            fontChosen = font;
+        onFontSelected: (font) => {
+            // OK clicked: finalize
+            plasmoid.configuration.mainLabelFont = font.toString();
+            mainLabelFont = font;
+            cfg_mainLabelFont = font.toString();
+        }
+
+        onFontCancelled: (originalFont) => {
+            // Cancel clicked: restore original
+            plasmoid.configuration.mainLabelFont = originalFont.toString();
+            mainLabelFont = originalFont;
+            cfg_mainLabelFont = originalFont.toString();
+        }
+    }
+
+    FontPickerDialog {
+        id: latencyLabelFontDialog
+        parent: formLayout.Window.window.contentItem
+
+        onFontChanged: (font) => {
+            // Live preview: immediately apply to plasmoid (bypasses Apply button)
+            plasmoid.configuration.latencyLabelFont = font.toString();
+            latencyLabelFont = font;
+            cfg_latencyLabelFont = font.toString();
+        }
+
+        onFontSelected: (font) => {
+            // OK clicked: finalize
+            plasmoid.configuration.latencyLabelFont = font.toString();
+            latencyLabelFont = font;
+            cfg_latencyLabelFont = font.toString();
+        }
+
+        onFontCancelled: (originalFont) => {
+            // Cancel clicked: restore original
+            plasmoid.configuration.latencyLabelFont = originalFont.toString();
+            latencyLabelFont = originalFont;
+            cfg_latencyLabelFont = originalFont.toString();
+        }
+    }
+
+    FontPickerDialog {
+        id: subtitleLabelFontDialog
+        parent: formLayout.Window.window.contentItem
+
+        onFontChanged: (font) => {
+            // Live preview: immediately apply to plasmoid (bypasses Apply button)
+            plasmoid.configuration.subtitleLabelFont = font.toString();
+            subtitleLabelFont = font;
+            cfg_subtitleLabelFont = font.toString();
+        }
+
+        onFontSelected: (font) => {
+            // OK clicked: finalize
+            plasmoid.configuration.subtitleLabelFont = font.toString();
+            subtitleLabelFont = font;
+            cfg_subtitleLabelFont = font.toString();
+        }
+
+        onFontCancelled: (originalFont) => {
+            // Cancel clicked: restore original
+            plasmoid.configuration.subtitleLabelFont = originalFont.toString();
+            subtitleLabelFont = originalFont;
+            cfg_subtitleLabelFont = originalFont.toString();
+        }
+    }
+
+    FontPickerDialog {
+        id: volumePercentageFontDialog
+        parent: formLayout.Window.window.contentItem
+
+        onFontChanged: (font) => {
+            // Live preview: immediately apply to plasmoid (bypasses Apply button)
+            plasmoid.configuration.volumePercentageFont = font.toString();
+            volumePercentageFont = font;
+            cfg_volumePercentageFont = font.toString();
+        }
+
+        onFontSelected: (font) => {
+            // OK clicked: finalize
+            plasmoid.configuration.volumePercentageFont = font.toString();
+            volumePercentageFont = font;
+            cfg_volumePercentageFont = font.toString();
+        }
+
+        onFontCancelled: (originalFont) => {
+            // Cancel clicked: restore original
+            plasmoid.configuration.volumePercentageFont = originalFont.toString();
+            volumePercentageFont = originalFont;
+            cfg_volumePercentageFont = originalFont.toString();
         }
     }
 }

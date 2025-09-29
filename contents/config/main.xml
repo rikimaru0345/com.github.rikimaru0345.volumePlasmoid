@@ -25,33 +25,21 @@
     </entry>
 
     <!-- Font Settings -->
-    <entry name="autoFontAndSize" type="Bool">
-      <label>Use Plasma default font and automatically determine font size.</label>
-      <default>false</default>
+    <entry name="mainLabelFont" type="String">
+      <label>Main label font (serialized)</label>
+      <default>Sans Serif,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1</default>
     </entry>
-    <entry name="fontFamily" type="String">
-      <label>Font family. e.g "Arial". The system font is used if this is not set.</label>
-      <default>Sans Serif</default>
+    <entry name="latencyLabelFont" type="String">
+      <label>Latency label font (serialized)</label>
+      <default>Sans Serif,8,-1,5,500,0,0,0,0,0,0,0,0,0,0,1</default>
     </entry>
-    <entry name="boldText" type="Bool">
-      <label>Sets the font to bold.</label>
-      <default>false</default>
+    <entry name="subtitleLabelFont" type="String">
+      <label>Subtitle label font (serialized)</label>
+      <default>Sans Serif,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1</default>
     </entry>
-    <entry name="italicText" type="Bool">
-      <label>Sets the font to italic.</label>
-      <default>false</default>
-    </entry>
-    <entry name="fontWeight" type="Int">
-      <label>Sets font weight.</label>
-      <default>50</default>
-    </entry>
-    <entry name="fontStyleName" type="String">
-      <label>Sets font style</label>
-      <default>Normal</default>
-    </entry>
-    <entry name="fontSize" type="Int">
-      <label>Sets font size.</label>
-      <default>10</default>
+    <entry name="volumePercentageFont" type="String">
+      <label>Volume percentage font (serialized)</label>
+      <default>Sans Serif,12,-1,5,500,0,0,0,0,0,0,0,0,0,0,1</default>
     </entry>
 
     <!-- Layout Settings -->
@@ -105,12 +93,6 @@
     <entry name="showLatencyLabel" type="Bool">
       <label>Show latency label</label>
       <default>true</default>
-    </entry>
-    <entry name="latencyLabelFontSize" type="Int">
-      <label>Latency label font size</label>
-      <default>8</default>
-      <min>4</min>
-      <max>100</max>
     </entry>
   </group>
 </kcfg>
