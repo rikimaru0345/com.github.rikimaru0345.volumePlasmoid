@@ -4,6 +4,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.private.volume 0.1
 import org.kde.kirigami as Kirigami
+import "fontUtils.js" as FontUtils
 
 Item {
     id: customSlider
@@ -23,46 +24,11 @@ Item {
     // Reactive property for volume exponent to trigger updates when changed
     property real volumeExponent: plasmoid.configuration.volumeExponent || 3.0
 
-    // Helper function to parse font from QFont::toString() format
-    // Format: family,pointSize,pixelSize,styleHint,weight,style,underline,strikeOut,fixedPitch,...
-    function parseFontString(fontString) {
-        if (!fontString || fontString === "") {
-            return Qt.font({});
-        }
-
-        var parts = fontString.split(',');
-        if (parts.length < 5) {
-            return Qt.font({});
-        }
-
-        return Qt.font({
-            family: parts[0],
-            pointSize: parseInt(parts[1]) || 10,
-            weight: parseInt(parts[4]) || Font.Normal,
-            italic: parts.length > 5 ? (parseInt(parts[5]) === 1) : false
-        });
-    }
-
     // Fonts deserialized from configuration strings - use direct binding
-    property font mainLabelFontObj: {
-        var str = plasmoid.configuration.mainLabelFont;
-        return parseFontString(str);
-    }
-
-    property font latencyLabelFontObj: {
-        var str = plasmoid.configuration.latencyLabelFont;
-        return parseFontString(str);
-    }
-
-    property font subtitleLabelFontObj: {
-        var str = plasmoid.configuration.subtitleLabelFont;
-        return parseFontString(str);
-    }
-
-    property font volumePercentageFontObj: {
-        var str = plasmoid.configuration.volumePercentageFont;
-        return parseFontString(str);
-    }
+    property font mainLabelFontObj: FontUtils.deserializeQFont(plasmoid.configuration.mainLabelFont)
+    property font volumePercentageFontObj: FontUtils.deserializeQFont(plasmoid.configuration.volumePercentageFont)
+    property font latencyLabelFontObj: FontUtils.deserializeQFont(plasmoid.configuration.latencyLabelFont)
+    property font subtitleLabelFontObj: FontUtils.deserializeQFont(plasmoid.configuration.subtitleLabelFont)
 
     // Volume conversion functions for non-linear scaling
     function convertVolumeToDisplay(volume) {

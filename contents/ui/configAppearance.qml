@@ -4,6 +4,7 @@ import QtQuick.Layouts 1.15
 import org.kde.kirigami 2.20 as Kirigami
 import org.kde.kcmutils as KCM
 import org.kde.kquickcontrols as KQControls
+import "fontUtils.js" as FontUtils
 
 KCM.SimpleKCM {
     property alias cfg_backgroundColor: backgroundColorButton.color
@@ -31,10 +32,10 @@ KCM.SimpleKCM {
 
     Component.onCompleted: {
         // Deserialize font strings to font objects
-        mainLabelFont.fromString(cfg_mainLabelFont);
-        latencyLabelFont.fromString(cfg_latencyLabelFont);
-        subtitleLabelFont.fromString(cfg_subtitleLabelFont);
-        volumePercentageFont.fromString(cfg_volumePercentageFont);
+        mainLabelFont = FontUtils.deserializeQFont(cfg_mainLabelFont);
+        latencyLabelFont = FontUtils.deserializeQFont(cfg_latencyLabelFont);
+        subtitleLabelFont = FontUtils.deserializeQFont(cfg_subtitleLabelFont);
+        volumePercentageFont = FontUtils.deserializeQFont(cfg_volumePercentageFont);
     }
 
     Kirigami.FormLayout {
@@ -245,23 +246,23 @@ KCM.SimpleKCM {
 
         onFontChanged: (font) => {
             // Live preview: immediately apply to plasmoid (bypasses Apply button)
-            plasmoid.configuration.mainLabelFont = font.toString();
+            plasmoid.configuration.mainLabelFont = FontUtils.serializeQFont(font);
             mainLabelFont = font;
-            cfg_mainLabelFont = font.toString();
+            cfg_mainLabelFont = FontUtils.serializeQFont(font);
         }
 
         onFontSelected: (font) => {
             // OK clicked: finalize
-            plasmoid.configuration.mainLabelFont = font.toString();
+            plasmoid.configuration.mainLabelFont = FontUtils.serializeQFont(font);
             mainLabelFont = font;
-            cfg_mainLabelFont = font.toString();
+            cfg_mainLabelFont = FontUtils.serializeQFont(font);
         }
 
         onFontCancelled: (originalFont) => {
             // Cancel clicked: restore original
-            plasmoid.configuration.mainLabelFont = originalFont.toString();
+            plasmoid.configuration.mainLabelFont = FontUtils.serializeQFont(originalFont);
             mainLabelFont = originalFont;
-            cfg_mainLabelFont = originalFont.toString();
+            cfg_mainLabelFont = FontUtils.serializeQFont(originalFont);
         }
     }
 
@@ -271,23 +272,23 @@ KCM.SimpleKCM {
 
         onFontChanged: (font) => {
             // Live preview: immediately apply to plasmoid (bypasses Apply button)
-            plasmoid.configuration.latencyLabelFont = font.toString();
+            plasmoid.configuration.latencyLabelFont = FontUtils.serializeQFont(font);
             latencyLabelFont = font;
-            cfg_latencyLabelFont = font.toString();
+            cfg_latencyLabelFont = FontUtils.serializeQFont(font);
         }
 
         onFontSelected: (font) => {
             // OK clicked: finalize
-            plasmoid.configuration.latencyLabelFont = font.toString();
+            plasmoid.configuration.latencyLabelFont = FontUtils.serializeQFont(font);
             latencyLabelFont = font;
-            cfg_latencyLabelFont = font.toString();
+            cfg_latencyLabelFont = FontUtils.serializeQFont(font);
         }
 
         onFontCancelled: (originalFont) => {
             // Cancel clicked: restore original
-            plasmoid.configuration.latencyLabelFont = originalFont.toString();
+            plasmoid.configuration.latencyLabelFont = FontUtils.serializeQFont(originalFont);
             latencyLabelFont = originalFont;
-            cfg_latencyLabelFont = originalFont.toString();
+            cfg_latencyLabelFont = FontUtils.serializeQFont(originalFont);
         }
     }
 
@@ -297,23 +298,23 @@ KCM.SimpleKCM {
 
         onFontChanged: (font) => {
             // Live preview: immediately apply to plasmoid (bypasses Apply button)
-            plasmoid.configuration.subtitleLabelFont = font.toString();
+            plasmoid.configuration.subtitleLabelFont = FontUtils.serializeQFont(font);
             subtitleLabelFont = font;
-            cfg_subtitleLabelFont = font.toString();
+            cfg_subtitleLabelFont = FontUtils.serializeQFont(font);
         }
 
         onFontSelected: (font) => {
             // OK clicked: finalize
-            plasmoid.configuration.subtitleLabelFont = font.toString();
+            plasmoid.configuration.subtitleLabelFont = FontUtils.serializeQFont(font);
             subtitleLabelFont = font;
-            cfg_subtitleLabelFont = font.toString();
+            cfg_subtitleLabelFont = FontUtils.serializeQFont(font);
         }
 
         onFontCancelled: (originalFont) => {
             // Cancel clicked: restore original
-            plasmoid.configuration.subtitleLabelFont = originalFont.toString();
+            plasmoid.configuration.subtitleLabelFont = FontUtils.serializeQFont(originalFont);
             subtitleLabelFont = originalFont;
-            cfg_subtitleLabelFont = originalFont.toString();
+            cfg_subtitleLabelFont = FontUtils.serializeQFont(originalFont);
         }
     }
 
@@ -323,23 +324,23 @@ KCM.SimpleKCM {
 
         onFontChanged: (font) => {
             // Live preview: immediately apply to plasmoid (bypasses Apply button)
-            plasmoid.configuration.volumePercentageFont = font.toString();
+            plasmoid.configuration.volumePercentageFont = FontUtils.serializeQFont(font);
             volumePercentageFont = font;
-            cfg_volumePercentageFont = font.toString();
+            cfg_volumePercentageFont = FontUtils.serializeQFont(font);
         }
 
         onFontSelected: (font) => {
             // OK clicked: finalize
-            plasmoid.configuration.volumePercentageFont = font.toString();
+            plasmoid.configuration.volumePercentageFont = FontUtils.serializeQFont(font);
             volumePercentageFont = font;
-            cfg_volumePercentageFont = font.toString();
+            cfg_volumePercentageFont = FontUtils.serializeQFont(font);
         }
 
         onFontCancelled: (originalFont) => {
             // Cancel clicked: restore original
-            plasmoid.configuration.volumePercentageFont = originalFont.toString();
+            plasmoid.configuration.volumePercentageFont = FontUtils.serializeQFont(originalFont);
             volumePercentageFont = originalFont;
-            cfg_volumePercentageFont = originalFont.toString();
+            cfg_volumePercentageFont = FontUtils.serializeQFont(originalFont);
         }
     }
 }
