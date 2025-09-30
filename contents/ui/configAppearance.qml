@@ -149,13 +149,15 @@ KCM.SimpleKCM {
                     mainLabelFontDialog.open();
                 }
             }
+
+            QQC2.Label {
+                text: mainLabelFont.family + ", " + mainLabelFont.pointSize + "pt, " + mainLabelFont.weight + "w"
+                textFormat: Text.PlainText
+            }
         }
 
-        QQC2.Label {
-            Layout.leftMargin: Kirigami.Units.largeSpacing
-            text: i18nc("@info %1 is the font size, %2 is the font family", "%1pt %2", mainLabelFont.pointSize, mainLabelFont.family)
-            textFormat: Text.PlainText
-            font: mainLabelFont
+        Item {
+            Layout.preferredHeight: Kirigami.Units.smallSpacing
         }
 
         // Latency Label Font
@@ -173,14 +175,16 @@ KCM.SimpleKCM {
                     latencyLabelFontDialog.open();
                 }
             }
+
+            QQC2.Label {
+                text: latencyLabelFont.family + ", " + latencyLabelFont.pointSize + "pt, " + latencyLabelFont.weight + "w"
+                textFormat: Text.PlainText
+                enabled: showLatencyLabelCheckBox.checked
+            }
         }
 
-        QQC2.Label {
-            Layout.leftMargin: Kirigami.Units.largeSpacing
-            text: i18nc("@info %1 is the font size, %2 is the font family", "%1pt %2", latencyLabelFont.pointSize, latencyLabelFont.family)
-            textFormat: Text.PlainText
-            font: latencyLabelFont
-            enabled: showLatencyLabelCheckBox.checked
+        Item {
+            Layout.preferredHeight: Kirigami.Units.smallSpacing
         }
 
         // Subtitle Label Font
@@ -197,13 +201,15 @@ KCM.SimpleKCM {
                     subtitleLabelFontDialog.open();
                 }
             }
+
+            QQC2.Label {
+                text: subtitleLabelFont.family + ", " + subtitleLabelFont.pointSize + "pt, " + subtitleLabelFont.weight + "w"
+                textFormat: Text.PlainText
+            }
         }
 
-        QQC2.Label {
-            Layout.leftMargin: Kirigami.Units.largeSpacing
-            text: i18nc("@info %1 is the font size, %2 is the font family", "%1pt %2", subtitleLabelFont.pointSize, subtitleLabelFont.family)
-            textFormat: Text.PlainText
-            font: subtitleLabelFont
+        Item {
+            Layout.preferredHeight: Kirigami.Units.smallSpacing
         }
 
         // Volume Percentage Font
@@ -220,13 +226,11 @@ KCM.SimpleKCM {
                     volumePercentageFontDialog.open();
                 }
             }
-        }
 
-        QQC2.Label {
-            Layout.leftMargin: Kirigami.Units.largeSpacing
-            text: i18nc("@info %1 is the font size, %2 is the font family", "%1pt %2", volumePercentageFont.pointSize, volumePercentageFont.family)
-            textFormat: Text.PlainText
-            font: volumePercentageFont
+            QQC2.Label {
+                text: volumePercentageFont.family + ", " + volumePercentageFont.pointSize + "pt, " + volumePercentageFont.weight + "w"
+                textFormat: Text.PlainText
+            }
         }
     }
 

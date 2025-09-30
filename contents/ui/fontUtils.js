@@ -10,19 +10,7 @@ function serializeQFont(font) {
         "family": font.family,
         "pointSize": font.pointSize,
         "weight": font.weight,
-        "italic": font.italic,
-        // "underline": font.underline,
-        // "strikeout": font.strikeout,
-        "pixelSize": font.pixelSize,
-        "styleHint": font.styleHint,
-        "style": font.style,
-        // "fixedPitch": font.fixedPitch,
-        "styleName": font.styleName,
-        // "capitalization": font.capitalization,
-        // "letterSpacing": font.letterSpacing,
-        // "wordSpacing": font.wordSpacing,
-        // "stretch": font.stretch,
-        // "kerning": font.kerning
+        "italic": font.italic
     });
 }
 

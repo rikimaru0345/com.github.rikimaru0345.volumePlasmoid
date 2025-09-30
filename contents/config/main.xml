@@ -27,19 +27,19 @@
     <!-- Font Settings -->
     <entry name="mainLabelFont" type="String">
       <label>Main label font (serialized)</label>
-      <default>{"family":"Sans Serif","pointSize":10,"weight":500,"italic":false,"pixelSize":13,"styleName":""}</default>
+      <default>{"family":"Sans Serif","pointSize":10,"weight":500}</default>
     </entry>
     <entry name="volumePercentageFont" type="String">
       <label>Volume percentage font (serialized)</label>
-      <default>{"family":"Sans Serif","pointSize":10,"weight":500,"italic":false,"pixelSize":13,"styleName":""}</default>
+      <default>{"family":"Sans Serif","pointSize":10,"weight":500}</default>
     </entry>
     <entry name="latencyLabelFont" type="String">
       <label>Latency label font (serialized)</label>
-      <default>{"family":"Sans Serif","pointSize":8,"weight":400,"italic":false,"pixelSize":10,"styleName":""}</default>
+      <default>{"family":"Sans Serif","pointSize":8,"weight":400}</default>
     </entry>
     <entry name="subtitleLabelFont" type="String">
       <label>Subtitle label font (serialized)</label>
-      <default>{"family":"Sans Serif","pointSize":8,"weight":400,"italic":false,"pixelSize":10,"styleName":""}</default>
+      <default>{"family":"Sans Serif","pointSize":8,"weight":400}</default>
     </entry>
 
     <!-- Layout Settings -->
