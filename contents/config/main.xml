@@ -27,11 +27,11 @@
     <!-- Font Settings -->
     <entry name="mainLabelFont" type="String">
       <label>Main label font (serialized)</label>
-      <default>{"family":"Sans Serif","pointSize":10,"weight":600,"italic":false,"pixelSize":13,"styleName":""}</default>
+      <default>{"family":"Sans Serif","pointSize":10,"weight":500,"italic":false,"pixelSize":13,"styleName":""}</default>
     </entry>
     <entry name="volumePercentageFont" type="String">
       <label>Volume percentage font (serialized)</label>
-      <default>{"family":"Sans Serif","pointSize":10,"weight":600,"italic":false,"pixelSize":13,"styleName":""}</default>
+      <default>{"family":"Sans Serif","pointSize":10,"weight":500,"italic":false,"pixelSize":13,"styleName":""}</default>
     </entry>
     <entry name="latencyLabelFont" type="String">
       <label>Latency label font (serialized)</label>
