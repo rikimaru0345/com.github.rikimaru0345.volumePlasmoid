@@ -2,44 +2,34 @@
 
 This is a KDE Plasma desktop widget.
 
-It shows a volume slider for each audio stream / application.
+It show a volume slider for each playing program/audio stream.
+
+### Screenshots
+![screenshot of plasmoid in action](images/preview.png)
+
+![screenshot of first settings page](images/settings.png)
+
+![screenshot of second settings page](images/settings2.png)
+
 
 ## Features
 
 ### Core Functionality
-- **Multi-stream volume control** - Individual volume sliders for each active audio application
-- **Interactive volume adjustment** - Can use scrollwheel or click on each bar to change volume
-- **Application filtering** - Hide unwanted applications with simple banlist (also supports regex)
-- **Audio latency display** - Shows real-time latency for each audio stream
-- **Customizable appearance** - Can change all colors, spacing, border radius, alignment, font config, ...
-
-#### Application Filtering Examples
-```
-# Exact match
-firefox
-
-# Case-insensitive regex for Chrome variants
-/chrom.*/i
-
-# Match any browser
-/(firefox|chrome|chromium)/i
-```
+- **One bar per app/stream**
+- **Interactive volume adjustment** - Can use scrollwheel or click on a bar to change its volume
+- **Filtering** - Hide unwanted applications with simple banlist (also supports regex)
+- **Latency** - Shows audio latency (by computing `(quant / rate) * 1000`) 
+- **Fully Customizable** - You can change all colors, spacing, border radius, alignment, fonts, ...
 
 ## Requirements
 - KDE Plasma 6.4+
-- PipeWire or PulseAudio (automatically detected)
-- `kpackagetool6` for installation
+
 
 ## Installation
-
-1. Clone or download this repository
-2. Run the installation script:
-   ```bash
-   ./install.sh
-   ```
+1. Clone/download this repository
+2. Run the included `./install.sh`
 
 ## Adding to Desktop
-
 After installation:
 1. Right-click on your desktop or panel
 2. Select "Add Widgets..."
@@ -70,33 +60,12 @@ After installation:
 - Check if the stream supports volume adjustment (some system sounds don't)
 - Try clicking at different positions on the volume bar
 
-### Installation issues
-**Arch Linux:**
-```bash
-sudo pacman -S plasma-framework
-```
-
-**Ubuntu/Debian:**
-```bash
-sudo apt install plasma-framework-dev
-```
-
-**Fedora:**
-```bash
-sudo dnf install kf6-plasma-devel
-```
-
 ## Development
 
 ### Testing Changes
-```bash
-# Run development version without installation
-./rundev.sh
+After changing anything run `./rundev.sh` to run "plasmoidviewer".
 
-# Install development version
-./install.sh
-```
+This will show log messages in the terminal.
 
 ## License
-
 GPL-2.0+
