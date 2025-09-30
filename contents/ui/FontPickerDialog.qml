@@ -25,6 +25,9 @@ QQC2.Dialog {
     // Store original font to restore on cancel
     property font originalFont
 
+    // Flag to prevent initialization changes from triggering signals
+    property bool isDialogOpen: false
+
     signal fontSelected(font font)
     signal fontModified(font font)
     signal fontCancelled(font originalFont)
@@ -43,6 +46,9 @@ QQC2.Dialog {
     ]
 
     onAboutToShow: {
+        // Mark dialog as open to allow change signals
+        isDialogOpen = true;
+
         // Store the original font for potential cancel
         originalFont = selectedFont;
 
@@ -76,8 +82,12 @@ QQC2.Dialog {
     }
 
     onWorkingFontChanged: {
-        // Emit live changes as user modifies the font
-        fontModified(workingFont);
+        // Only emit live changes if dialog is actually open (not during initialization)
+        if (isDialogOpen) {
+            fontModified(workingFont);
+        } else {
+            console.log("[FontPickerDialog] Ignoring workingFont change - dialog not open yet");
+        }
     }
 
     ColumnLayout {
@@ -389,10 +399,12 @@ QQC2.Dialog {
     onAccepted: {
         selectedFont = workingFont;
         fontSelected(workingFont);
+        isDialogOpen = false;
     }
 
     onRejected: {
         // Restore original font on cancel
         fontCancelled(originalFont);
+        isDialogOpen = false;
     }
 }
