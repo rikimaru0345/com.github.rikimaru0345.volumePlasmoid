@@ -1,5 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Layouts 1.15
+import Qt5Compat.GraphicalEffects
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.private.volume 0.1
@@ -45,23 +46,39 @@ Item {
     implicitHeight: plasmoid.configuration.itemHeight
     implicitWidth: parent ? parent.width : 300
 
-    // Background Rectangle
-    Rectangle {
-        id: background
+    // Container with clipping mask
+    Item {
+        id: container
         anchors.fill: parent
-        radius: plasmoid.configuration.borderRadius
-        color: customSlider.backgroundColor
-    }
 
-    // Volume Fill Rectangle
-    Rectangle {
-        id: volumeFill
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        radius: plasmoid.configuration.borderRadius
-        color: isHovered ? customSlider.hoverColor : customSlider.volumeFillColor
-        width: customSlider.volume > 0 ? Math.max(0, Math.min(parent.width, (customSlider.convertVolumeToDisplay(customSlider.volume / customSlider.normalVolume)) * parent.width)) : 0
+        // Background Rectangle
+        Rectangle {
+            id: background
+            anchors.fill: parent
+            radius: plasmoid.configuration.borderRadius
+            color: customSlider.backgroundColor
+        }
+
+        // Volume Fill Rectangle
+        Rectangle {
+            id: volumeFill
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            radius: 0
+            color: isHovered ? customSlider.hoverColor : customSlider.volumeFillColor
+            width: customSlider.volume > 0 ? Math.max(0, Math.min(parent.width, (customSlider.convertVolumeToDisplay(customSlider.volume / customSlider.normalVolume)) * parent.width)) : 0
+        }
+
+        // Apply rounded corner clipping using layer and OpacityMask
+        layer.enabled: plasmoid.configuration.borderRadius > 0
+        layer.effect: OpacityMask {
+            maskSource: Rectangle {
+                width: container.width
+                height: container.height
+                radius: plasmoid.configuration.borderRadius
+            }
+        }
     }
 
     // Content Overlay

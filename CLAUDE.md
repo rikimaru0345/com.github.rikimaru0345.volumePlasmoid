@@ -1,5 +1,5 @@
-- Never try to run the plasmoid manually, or to test if your changes worked, it requires some additional steps that you cannot do. Just tell the user to try the new changes after you made them.
-- Write code compatible with KDE 6.4.* and Qt 6.9.*, use a websearch if you are not sure how to do things, or whether APIs/things have changed in new KDE versions.
+- Never try to run the plasmoid manually, or try to test if your changes worked! It requires some additional steps that you cannot do. Just tell the user to try the new changes after you made them.
+- Write code compatible with KDE 6.4.* and Qt 6.9.*, do some online research if you are not sure about how do so something, or whether APIs/things have changed in new KDE versions.
 - Whenever you do anything with the plasmoids settings, keep in mind that you need to update all relevant places at the same time: 
     - main.xml to define settings and their defaults
     - the matching config*.qml to design the ui for the settings

@@ -16,7 +16,7 @@ KCM.SimpleKCM {
     property alias cfg_iconSize: iconSizeSpinBox.value
     property alias cfg_itemSpacing: itemSpacingSpinBox.value
     property alias cfg_borderRadius: borderRadiusSpinBox.value
-    property alias cfg_showLatencyLabel: showLatencyLabelCheckBox.checked
+    property alias cfg_itemAlignment: itemAlignmentCombo.currentIndex
 
     // Font string properties
     property string cfg_mainLabelFont
@@ -43,15 +43,15 @@ KCM.SimpleKCM {
             id: itemHeightSpinBox
             Kirigami.FormData.label: i18n("Item Height (px):")
             from: 32
-            to: 128
+            to: 1000
             value: 64
         }
 
         QQC2.SpinBox {
             id: iconSizeSpinBox
             Kirigami.FormData.label: i18n("Icon Size (px):")
-            from: 16
-            to: 48
+            from: 0
+            to: 1000
             value: 24
         }
 
@@ -59,7 +59,7 @@ KCM.SimpleKCM {
             id: itemSpacingSpinBox
             Kirigami.FormData.label: i18n("Gap Between Sliders (px):")
             from: 0
-            to: 16
+            to: 1000
             value: 6
         }
 
@@ -67,20 +67,18 @@ KCM.SimpleKCM {
             id: borderRadiusSpinBox
             Kirigami.FormData.label: i18n("Border Radius (px):")
             from: 0
-            to: 20
+            to: 1000
             value: 8
         }
 
-        // Latency Label section
-        Kirigami.Separator {
-            Kirigami.FormData.label: i18n("Audio Latency")
-            Kirigami.FormData.isSection: true
-        }
-
-        QQC2.CheckBox {
-            id: showLatencyLabelCheckBox
-            Kirigami.FormData.label: i18n("Show Latency:")
-            checked: true
+        QQC2.ComboBox {
+            id: itemAlignmentCombo
+            Kirigami.FormData.label: i18n("Item Alignment:")
+            model: [
+                i18n("Top"),
+                i18n("Bottom")
+            ]
+            currentIndex: 0
         }
 
         // Colors section
@@ -164,7 +162,7 @@ KCM.SimpleKCM {
         RowLayout {
             Kirigami.FormData.label: i18n("Latency Label:")
             spacing: Kirigami.Units.smallSpacing
-            enabled: showLatencyLabelCheckBox.checked
+            enabled: plasmoid.configuration.showLatencyLabel
 
             QQC2.Button {
                 id: latencyLabelButton
@@ -179,7 +177,7 @@ KCM.SimpleKCM {
             QQC2.Label {
                 text: latencyLabelFont.family + ", " + latencyLabelFont.pointSize + "pt, " + latencyLabelFont.weight + "w"
                 textFormat: Text.PlainText
-                enabled: showLatencyLabelCheckBox.checked
+                enabled: plasmoid.configuration.showLatencyLabel
             }
         }
 

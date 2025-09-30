@@ -7,7 +7,7 @@ import org.kde.kcmutils as KCM
 
 KCM.SimpleKCM {
     property alias cfg_showInactive: showInactiveCheckBox.checked
-    property alias cfg_itemAlignment: itemAlignmentCombo.currentIndex
+    property alias cfg_showLatencyLabel: showLatencyLabelCheckBox.checked
     // Custom property that handles StringList <-> TextArea conversion
     property var cfg_bannedEntries: []
 
@@ -51,61 +51,83 @@ KCM.SimpleKCM {
             checked: false
         }
 
-        QQC2.ComboBox {
-            id: itemAlignmentCombo
-            Kirigami.FormData.label: i18n("Item Alignment:")
-            model: [
-                i18n("Top"),
-                i18n("Bottom")
-            ]
-            currentIndex: 0
+        QQC2.CheckBox {
+            id: showLatencyLabelCheckBox
+            Kirigami.FormData.label: i18n("Show Latency:")
+            text: i18n("Show latency label on audio streams")
+            checked: true
         }
 
-        QQC2.SpinBox {
-            id: volumeExponentSpinBox
+        RowLayout {
             Kirigami.FormData.label: i18n("Volume Scale Exponent:")
-            from: 1 // 0.1 * 10
-            to: 10000 // 1000.0 * 10
-            value: (plasmoid.configuration.volumeExponent || 3.0) * 10 // Initialize from config
-            stepSize: 1
+            spacing: Kirigami.Units.smallSpacing
 
-            property real realValue: value / 10.0
+            QQC2.TextField {
+                id: volumeExponentTextField
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 6
+                text: (plasmoid.configuration.volumeExponent || 3.0).toString()
 
-            // Timer for throttled configuration updates (instant apply pattern)
-            Timer {
-                id: serializeTimer
-                interval: 300
-                onTriggered: {
-                    // Directly update configuration bypassing the Apply button
-                    plasmoid.configuration.volumeExponent = volumeExponentSpinBox.realValue
+                property string lastValidValue: text
+
+                validator: DoubleValidator {
+                    bottom: 0.001
+                    top: 1000.0
+                    decimals: 3
                 }
-            }
 
-            onValueChanged: {
-                // Start the serialize timer on any value change
-                serializeTimer.start()
-            }
-
-            // Handle mouse wheel events
-            MouseArea {
-                anchors.fill: parent
-                acceptedButtons: Qt.NoButton
-                onWheel: wheel => {
-                    var delta = wheel.angleDelta.y > 0 ? 1 : -1
-                    var newValue = volumeExponentSpinBox.value + delta
-                    if (newValue >= volumeExponentSpinBox.from && newValue <= volumeExponentSpinBox.to) {
-                        volumeExponentSpinBox.value = newValue
+                // Timer for throttled configuration updates
+                Timer {
+                    id: serializeTimer
+                    interval: 300
+                    onTriggered: {
+                        var value = parseFloat(volumeExponentTextField.text)
+                        if (!isNaN(value) && value >= 0.001 && value <= 1000.0) {
+                            plasmoid.configuration.volumeExponent = value
+                            volumeExponentTextField.lastValidValue = volumeExponentTextField.text
+                        } else {
+                            // Restore last valid value
+                            volumeExponentTextField.text = volumeExponentTextField.lastValidValue
+                        }
                     }
-                    wheel.accepted = true
+                }
+
+                onEditingFinished: {
+                    serializeTimer.stop()
+                    var value = parseFloat(text)
+                    if (!isNaN(value) && value >= 0.001 && value <= 1000.0) {
+                        plasmoid.configuration.volumeExponent = value
+                        lastValidValue = text
+                    } else {
+                        // Restore last valid value
+                        text = lastValidValue
+                    }
+                }
+
+                // Handle mouse wheel for incrementing/decrementing
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.NoButton
+                    propagateComposedEvents: true
+
+                    onWheel: wheel => {
+                        var currentValue = parseFloat(volumeExponentTextField.text)
+                        if (isNaN(currentValue)) currentValue = 3.0
+
+                        var delta = wheel.angleDelta.y > 0 ? 0.1 : -0.1
+                        var newValue = Math.max(0.001, Math.min(1000.0, currentValue + delta))
+
+                        volumeExponentTextField.text = newValue.toFixed(1)
+                        serializeTimer.restart()
+                        wheel.accepted = true
+                    }
                 }
             }
 
-            textFromValue: function(value, locale) {
-                return Number(value / 10.0).toFixed(1)
-            }
-
-            valueFromText: function(text, locale) {
-                return Math.round(Number(text) * 10)
+            QQC2.Label {
+                text: i18n("(0.001 - 1000.0)")
+                textFormat: Text.PlainText
+                opacity: 0.7
+                font: Kirigami.Theme.smallFont
             }
         }
 
