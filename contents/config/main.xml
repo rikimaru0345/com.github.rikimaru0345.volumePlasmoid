@@ -63,7 +63,7 @@
     </entry>
     <entry name="borderRadius" type="Int">
       <label>Border radius for volume sliders in pixels</label>
-      <default>8</default>
+      <default>5</default>
       <min>0</min>
       <max>10000</max>
     </entry>

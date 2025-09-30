@@ -26,7 +26,7 @@ QQC2.Dialog {
     property font originalFont
 
     signal fontSelected(font font)
-    signal fontChanged(font font)
+    signal fontModified(font font)
     signal fontCancelled(font originalFont)
 
     // Font weight presets
@@ -77,7 +77,7 @@ QQC2.Dialog {
 
     onWorkingFontChanged: {
         // Emit live changes as user modifies the font
-        fontChanged(workingFont);
+        fontModified(workingFont);
     }
 
     ColumnLayout {
@@ -94,7 +94,6 @@ QQC2.Dialog {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.preferredWidth: parent.width * 0.5
                 spacing: Kirigami.Units.smallSpacing
 
                 QQC2.Label {
@@ -175,7 +174,7 @@ QQC2.Dialog {
             // Weight Column
             ColumnLayout {
                 Layout.fillHeight: true
-                Layout.preferredWidth: parent.width * 0.25
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 10
                 spacing: Kirigami.Units.smallSpacing
 
                 QQC2.Label {
@@ -260,7 +259,7 @@ QQC2.Dialog {
             // Size Column
             ColumnLayout {
                 Layout.fillHeight: true
-                Layout.preferredWidth: parent.width * 0.25
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 8
                 spacing: Kirigami.Units.smallSpacing
 
                 QQC2.Label {

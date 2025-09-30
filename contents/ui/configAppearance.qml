@@ -24,19 +24,11 @@ KCM.SimpleKCM {
     property string cfg_subtitleLabelFont
     property string cfg_volumePercentageFont
 
-    // Working fonts for dialogs
-    property font mainLabelFont
-    property font latencyLabelFont
-    property font subtitleLabelFont
-    property font volumePercentageFont
-
-    Component.onCompleted: {
-        // Deserialize font strings to font objects
-        mainLabelFont = FontUtils.deserializeQFont(cfg_mainLabelFont);
-        latencyLabelFont = FontUtils.deserializeQFont(cfg_latencyLabelFont);
-        subtitleLabelFont = FontUtils.deserializeQFont(cfg_subtitleLabelFont);
-        volumePercentageFont = FontUtils.deserializeQFont(cfg_volumePercentageFont);
-    }
+    // Working fonts for dialogs - use direct bindings that update when cfg_* changes
+    property font mainLabelFont: FontUtils.deserializeQFont(cfg_mainLabelFont)
+    property font latencyLabelFont: FontUtils.deserializeQFont(cfg_latencyLabelFont)
+    property font subtitleLabelFont: FontUtils.deserializeQFont(cfg_subtitleLabelFont)
+    property font volumePercentageFont: FontUtils.deserializeQFont(cfg_volumePercentageFont)
 
     Kirigami.FormLayout {
         id: formLayout
@@ -141,7 +133,6 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             font: Kirigami.Theme.smallFont
-            Kirigami.FormData.buddyFor: mainLabelButton
         }
 
         // Main Label Font
@@ -242,9 +233,8 @@ KCM.SimpleKCM {
     // Font Picker Dialogs
     FontPickerDialog {
         id: mainLabelFontDialog
-        parent: formLayout.Window.window.contentItem
 
-        onFontChanged: (font) => {
+        onFontModified: (font) => {
             // Live preview: immediately apply to plasmoid (bypasses Apply button)
             plasmoid.configuration.mainLabelFont = FontUtils.serializeQFont(font);
             mainLabelFont = font;
@@ -268,9 +258,8 @@ KCM.SimpleKCM {
 
     FontPickerDialog {
         id: latencyLabelFontDialog
-        parent: formLayout.Window.window.contentItem
 
-        onFontChanged: (font) => {
+        onFontModified: (font) => {
             // Live preview: immediately apply to plasmoid (bypasses Apply button)
             plasmoid.configuration.latencyLabelFont = FontUtils.serializeQFont(font);
             latencyLabelFont = font;
@@ -294,9 +283,8 @@ KCM.SimpleKCM {
 
     FontPickerDialog {
         id: subtitleLabelFontDialog
-        parent: formLayout.Window.window.contentItem
 
-        onFontChanged: (font) => {
+        onFontModified: (font) => {
             // Live preview: immediately apply to plasmoid (bypasses Apply button)
             plasmoid.configuration.subtitleLabelFont = FontUtils.serializeQFont(font);
             subtitleLabelFont = font;
@@ -320,9 +308,8 @@ KCM.SimpleKCM {
 
     FontPickerDialog {
         id: volumePercentageFontDialog
-        parent: formLayout.Window.window.contentItem
 
-        onFontChanged: (font) => {
+        onFontModified: (font) => {
             // Live preview: immediately apply to plasmoid (bypasses Apply button)
             plasmoid.configuration.volumePercentageFont = FontUtils.serializeQFont(font);
             volumePercentageFont = font;

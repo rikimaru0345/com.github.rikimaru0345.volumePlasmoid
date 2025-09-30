@@ -33,7 +33,13 @@ function deserializeQFont(jsonString) {
     }
     try {
         var fontData = JSON.parse(jsonString);
-        return Qt.font(fontData);
+        // Only pass the core properties that Qt.font() accepts reliably
+        return Qt.font({
+            family: fontData.family || "Sans Serif",
+            pointSize: fontData.pointSize || 10,
+            weight: fontData.weight || 400,
+            italic: fontData.italic || false
+        });
     } catch (e) {
         console.error("Failed to parse font JSON:", e);
         return Qt.font({}); // Return default font on parsing error
