@@ -94,5 +94,11 @@
       <label>Show latency label</label>
       <default>true</default>
     </entry>
+    <entry name="scrollStep" type="Double">
+      <label>Scroll wheel step size (percentage)</label>
+      <default>5.0</default>
+      <min>0.1</min>
+      <max>100.0</max>
+    </entry>
   </group>
 </kcfg>

@@ -59,6 +59,48 @@ KCM.SimpleKCM {
         }
 
         RowLayout {
+            Kirigami.FormData.label: i18n("Scroll Step:")
+            spacing: Kirigami.Units.smallSpacing
+
+            QQC2.SpinBox {
+                id: scrollStepSpinBox
+                from: 1
+                to: 1000
+                value: 50
+                editable: true
+
+                property int decimals: 1
+                property real realValue: value / 10.0
+
+                validator: DoubleValidator {
+                    bottom: Math.min(scrollStepSpinBox.from, scrollStepSpinBox.to)
+                    top: Math.max(scrollStepSpinBox.from, scrollStepSpinBox.to)
+                }
+
+                textFromValue: function(value, locale) {
+                    return Number(value / 10.0).toLocaleString(locale, 'f', 1)
+                }
+
+                valueFromText: function(text, locale) {
+                    return Number.fromLocaleString(locale, text) * 10.0
+                }
+
+                Component.onCompleted: {
+                    value = plasmoid.configuration.scrollStep * 10.0
+                }
+
+                onValueModified: {
+                    plasmoid.configuration.scrollStep = realValue
+                }
+            }
+
+            QQC2.Label {
+                text: i18n("%")
+                textFormat: Text.PlainText
+            }
+        }
+
+        RowLayout {
             Kirigami.FormData.label: i18n("Volume Scale Exponent:")
             spacing: Kirigami.Units.smallSpacing
 

@@ -204,7 +204,7 @@ Item {
             if (!customSlider.stream || !customSlider.stream.model || customSlider.stream.muted === true)
                 return;
             var delta = wheel.angleDelta.y > 0 ? 1 : -1;
-            var volumeStep = 0.05; // Step in 0-1 range
+            var volumeStep = plasmoid.configuration.scrollStep / 100;
             var currentNormalizedVolume = customSlider.volume / customSlider.normalVolume;
             var currentDisplayVolume = customSlider.convertVolumeToDisplay(currentNormalizedVolume);
             var newDisplayVolume = Math.max(0, Math.min(1, currentDisplayVolume + (delta * volumeStep)));
